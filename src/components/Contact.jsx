@@ -1,60 +1,60 @@
 import { useState } from 'react'
 import Reveal from './Reveal.jsx'
+import Logo from './Logo.jsx'
+
+const PHONE_DISPLAY = '99599 20555'
+const PHONE_RAW = '9959920555'
+const ADDRESS = 'No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad'
+const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`
 
 export default function Contact() {
   const [label, setLabel] = useState('Copy')
 
   const copyPhone = () => {
-    const text = '9959920555'
-    const reset = (msg) => {
-      setLabel(msg)
-      setTimeout(() => setLabel('Copy'), 1900)
-    }
+    const done = (msg) => { setLabel(msg); setTimeout(() => setLabel('Copy'), 1800) }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard
-        .writeText(text)
-        .then(() => reset('Copied'))
-        .catch(selectFallback)
-    } else {
-      selectFallback()
-    }
-    function selectFallback() {
-      const node = document.getElementById('phone')
-      if (node) {
-        const range = document.createRange()
-        range.selectNodeContents(node)
-        const sel = window.getSelection()
-        sel.removeAllRanges()
-        sel.addRange(range)
-      }
-      reset('Select & copy')
-    }
+      navigator.clipboard.writeText(PHONE_RAW).then(() => done('Copied')).catch(() => done('Copy failed'))
+    } else done('Copy failed')
   }
 
   return (
     <section className="contact" id="visit">
       <div className="wrap">
-        <Reveal>
-          <h2>Start your ritual with Zamora.</h2>
-          <p>Visit us or call to order. Keep the glow that makes the best first impression.</p>
-        </Reveal>
-        <Reveal className="contact-card">
-          <p className="label">Visit us</p>
-          <p className="addr">
-            No. 53, Castle Hills, Masab Tank,
-            <br />
-            Near NMDC Building, Hyderabad&nbsp;-&nbsp;57
+        <div className="contact-grid">
+          <Reveal>
+            <p className="eyebrow">Visit the studio</p>
+            <h2>Come in, or call to order.</h2>
+            <p className="contact-lede">
+              Pick up a bottle at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
+            </p>
+            <div className="actions">
+              <a className="btn btn-milk" href={`tel:+91${PHONE_RAW}`}>Call to order</a>
+              <a className="btn btn-outline-light" href={MAPS} target="_blank" rel="noreferrer">Open in Maps</a>
+            </div>
+          </Reveal>
+          <Reveal className="contact-card" delay={80}>
+            <div>
+              <span className="k">Address</span>
+              <p className="v">No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad &ndash; 57</p>
+            </div>
+            <div>
+              <span className="k">Phone</span>
+              <div className="v phone-row">
+                <span>{PHONE_DISPLAY}</span>
+                <button type="button" className="copy" onClick={copyPhone}>{label}</button>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+
+        <footer className="foot">
+          <Logo tone="light" />
+          <p>&copy; {new Date().getFullYear()} Zamora Skin Care &middot; Hyderabad</p>
+          <p className="disc">
+            The benefits described reflect the brand&rsquo;s traditional use and are not medical advice.
+            Patch test before first use and stop if irritation occurs.
           </p>
-          <p className="label">Call to order</p>
-          <div className="phone-row">
-            <span className="num" id="phone">
-              99599 20555
-            </span>
-            <button className="copybtn" type="button" onClick={copyPhone}>
-              {label}
-            </button>
-          </div>
-        </Reveal>
+        </footer>
       </div>
     </section>
   )
