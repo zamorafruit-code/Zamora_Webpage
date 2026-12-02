@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Logo from './Logo.jsx'
+import { toggleAutoplay, onAutoplay } from '../autoplay.js'
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false)
@@ -7,18 +8,14 @@ export default function Header() {
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
-    const onAutoState = (e) => setAutoOn(Boolean(e.detail && e.detail.on))
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('zamora:autoplay-state', onAutoState)
+    const off = onAutoplay(setAutoOn)
     return () => {
       window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('zamora:autoplay-state', onAutoState)
+      off()
     }
   }, [])
-
-  // The story listens for this and plays (or pauses) itself, from wherever you are on the page.
-  const toggleAutoplay = () => window.dispatchEvent(new CustomEvent('zamora:autoplay'))
 
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
@@ -27,8 +24,8 @@ export default function Header() {
           <Logo />
         </a>
         <nav className="nav" aria-label="Main">
-          <a href="#story">The making</a>
-          <a href="#inside">What&rsquo;s inside</a>
+          <a href="#milk">Donkey Milk</a>
+          <a href="#soursop">Soursop</a>
           <a href="#ritual">Ritual</a>
           <a href="#visit">Visit</a>
           <button

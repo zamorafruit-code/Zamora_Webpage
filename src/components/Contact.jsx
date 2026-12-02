@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import Reveal from './Reveal.jsx'
 import Logo from './Logo.jsx'
 
 const PHONE_DISPLAY = '99599 20555'
@@ -21,18 +20,17 @@ export default function Contact() {
     <section className="contact" id="visit">
       <div className="wrap">
         <div className="contact-grid">
-          <Reveal>
-            <p className="eyebrow">Visit the studio</p>
+          <div>
             <h2>Come in, or call to order.</h2>
             <p className="contact-lede">
-              Pick up a bottle at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
+              Pick up Zamora Donkey Milk or Zamora Soursop at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
             </p>
             <div className="actions">
               <a className="btn btn-milk" href={`tel:+91${PHONE_RAW}`}>Call to order</a>
               <a className="btn btn-outline-light" href={MAPS} target="_blank" rel="noreferrer">Open in Maps</a>
             </div>
-          </Reveal>
-          <Reveal className="contact-card" delay={80}>
+          </div>
+          <div className="contact-card">
             <div>
               <span className="k">Address</span>
               <p className="v">No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad &ndash; 57</p>
@@ -44,7 +42,7 @@ export default function Contact() {
                 <button type="button" className="copy" onClick={copyPhone}>{label}</button>
               </div>
             </div>
-          </Reveal>
+          </div>
         </div>
 
         <footer className="foot">

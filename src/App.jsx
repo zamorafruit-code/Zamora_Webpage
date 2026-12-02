@@ -1,5 +1,7 @@
 import Header from './components/Header.jsx'
-import Story from './components/Story.jsx'
+import MilkStory from './components/MilkStory.jsx'
+import SoursopStory from './components/SoursopStory.jsx'
+import Range from './components/Range.jsx'
 import Ingredients from './components/Ingredients.jsx'
 import Ages from './components/Ages.jsx'
 import Ritual from './components/Ritual.jsx'
@@ -11,7 +13,10 @@ export default function App() {
     <div id="top">
       <Header />
       <main>
-        <Story />
+        {/* the two product stories sit back to back so auto-play flows from one into the next */}
+        <MilkStory />
+        <SoursopStory />
+        <Range />
         <Ingredients />
         <Ages />
         <Ritual />

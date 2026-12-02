@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import Reveal from './Reveal.jsx'
 
 // The intro video, kept as a compact card near the end: plays muted when in view, Play/Stop anytime.
 export default function Film() {
@@ -39,14 +38,13 @@ export default function Film() {
   return (
     <section className="section" id="film">
       <div className="wrap film">
-        <Reveal>
-          <p className="eyebrow">The Zamora story</p>
+        <div>
           <h2 className="sec-title">See where it begins.</h2>
           <p className="lede" style={{ marginTop: 20 }}>
             Our short intro film. It plays quietly when you scroll to it, and you can stop it anytime.
           </p>
-        </Reveal>
-        <Reveal className="film-card" delay={100}>
+        </div>
+        <div className="film-card">
           <video ref={videoRef} src="/intro.mp4#t=0.1" muted loop playsInline preload="metadata" aria-label="Zamora intro film" />
           <button type="button" className="film-btn" onClick={toggle}>
             {playing ? (
@@ -56,7 +54,7 @@ export default function Film() {
             )}
             {playing ? 'Stop' : 'Play'}
           </button>
-        </Reveal>
+        </div>
       </div>
     </section>
   )
