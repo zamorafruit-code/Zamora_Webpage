@@ -1085,49 +1085,50 @@ export default function Story() {
       ro.observe(stage)
       cleanups.push(() => ro.disconnect())
 
-      /* auto-play: scrolls the story at a steady pace; any manual scroll/swipe/key takes over */
+      /* auto-play: scrolls the story at a steady pace; any manual scroll takes over.
+         Triggered by in-story buttons or the header (window event 'zamora:autoplay');
+         state is broadcast as 'zamora:autoplay-state' so the header button can show Play/Pause. */
       const AUTO_SECONDS = 32
       const playEls = $$('[data-autoplay]')
-      const dock = stage.querySelector('.story-play')
       const rootStyle = document.documentElement.style
-      let auto = false, autoY = 0
+      let auto = false, autoY = 0, lastSetY = 0
       const setAuto = (onState) => {
         auto = onState
         rootStyle.scrollBehavior = onState ? 'auto' : '' // CSS smooth-scrolling would fight the per-frame steps
-        autoY = window.scrollY
-        if (dock) {
-          dock.classList.toggle('on', onState)
-          dock.setAttribute('aria-pressed', String(onState))
-          const lbl = dock.querySelector('.lbl')
-          if (lbl) lbl.textContent = onState ? 'Pause' : 'Auto-play'
-        }
+        autoY = lastSetY = window.scrollY
+        window.dispatchEvent(new CustomEvent('zamora:autoplay-state', { detail: { on: onState } }))
       }
       const onPlay = () => {
         if (!auto && getP() > 0.995) {
+          // finished, or reading further down the page: start again from the top of the story
           rootStyle.scrollBehavior = 'auto'
           window.scrollTo(0, section.getBoundingClientRect().top + window.scrollY)
         }
         setAuto(!auto)
       }
       const stopAuto = () => { if (auto) setAuto(false) }
-      const onKey = (e) => { if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) stopAuto() }
+      const isControl = (e) => !!(e.target && e.target.closest && e.target.closest('button, a, input, textarea, select'))
+      const onKey = (e) => { if (!isControl(e) && ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) stopAuto() }
       playEls.forEach((b) => b.addEventListener('click', onPlay))
+      window.addEventListener('zamora:autoplay', onPlay)
       window.addEventListener('wheel', stopAuto, { passive: true })
-      window.addEventListener('touchstart', stopAuto, { passive: true })
       window.addEventListener('keydown', onKey)
       cleanups.push(() => {
         playEls.forEach((b) => b.removeEventListener('click', onPlay))
+        window.removeEventListener('zamora:autoplay', onPlay)
         window.removeEventListener('wheel', stopAuto)
-        window.removeEventListener('touchstart', stopAuto)
         window.removeEventListener('keydown', onKey)
+        if (auto) setAuto(false)
         rootStyle.scrollBehavior = ''
       })
       const stepAuto = (dt) => {
+        // the page moved without us (swipe, scrollbar drag, link jump): hand control back
+        if (Math.abs(window.scrollY - lastSetY) > 6) { setAuto(false); return }
         const total = section.offsetHeight - H
         const end = section.getBoundingClientRect().top + window.scrollY + total
         autoY += (total / AUTO_SECONDS) * dt
         if (autoY >= end) { window.scrollTo(0, end); setAuto(false) }
-        else window.scrollTo(0, autoY)
+        else { window.scrollTo(0, autoY); lastSetY = window.scrollY }
       }
 
       // initial matrices + shader compile before the first visible frame
@@ -1208,11 +1209,6 @@ export default function Story() {
           ))}
         </div>
         <div className="story-hint" aria-hidden="true"><i />Scroll</div>
-        <button type="button" className="story-play" data-autoplay="" aria-pressed="false">
-          <svg className="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8v10.4L13 8z" fill="currentColor" /></svg>
-          <svg className="i-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor" /><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor" /></svg>
-          <span className="lbl">Auto-play</span>
-        </button>
         <ul className="story-steps" aria-hidden="true">
           {STEPS.map((s) => <li key={s.label}><i /><span>{s.label}</span></li>)}
         </ul>
