@@ -153,7 +153,7 @@ export function buildSoursopScene(ctx) {
   jar.add(jarCream)
   const jarLabel = new THREE.Mesh(
     new THREE.CylinderGeometry(0.464, 0.464, 0.3, 72, 1, true, -0.7, 1.4),
-    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'SOURSOP FRUIT CREAM', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#6f8466' }, isDisposed), roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'SOURSOP FRUIT CREAM', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#6f8466', palette: ['#5f8f5a', '#c8b26a', '#9cc28a'] }, isDisposed), roughness: 0.85 }),
   )
   jarLabel.position.y = 0.21
   jarLabel.castShadow = true

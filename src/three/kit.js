@@ -237,7 +237,8 @@ export function createSplash(scene, material, n = 140) {
 }
 
 /* ---------- paper label, redrawn once the web fonts arrive ---------- */
-export function makeLabel(renderer, textures, { top, name, bottom, accent = '#6f8466' }, isDisposed) {
+// palette: optional colours of what went into the mix; drawn as a soft wash, edge bands and a key of dots
+export function makeLabel(renderer, textures, { top, name, bottom, accent = '#6f8466', palette }, isDisposed) {
   const canvas = document.createElement('canvas')
   canvas.width = 1024; canvas.height = 512
   const spaced = (g, s, cx, y, sp) => {
@@ -249,6 +250,19 @@ export function makeLabel(renderer, textures, { top, name, bottom, accent = '#6f
   const draw = () => {
     const g = canvas.getContext('2d'), w = 1024, h = 512
     g.fillStyle = '#f7f1e7'; g.fillRect(0, 0, w, h)
+    if (palette && palette.length) {
+      // watercolour wash: one soft bloom per ingredient, kept pale so the type stays readable
+      palette.forEach((c, i) => {
+        const x = ((i + 0.5) / palette.length) * w, y = i % 2 ? h * 0.82 : h * 0.18
+        const rg = g.createRadialGradient(x, y, 10, x, y, w * 0.42)
+        rg.addColorStop(0, c + '38'); rg.addColorStop(1, c + '00')
+        g.fillStyle = rg; g.fillRect(0, 0, w, h)
+      })
+      const band = g.createLinearGradient(0, 0, w, 0)
+      palette.forEach((c, i) => band.addColorStop(palette.length === 1 ? 0 : i / (palette.length - 1), c))
+      g.fillStyle = band
+      g.fillRect(0, 0, w, 22); g.fillRect(0, h - 22, w, 22)
+    }
     for (let i = 0; i < 2500; i++) { g.fillStyle = `rgba(120,100,80,${(Math.random() * 0.04).toFixed(3)})`; g.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5) }
     g.strokeStyle = 'rgba(29,36,32,.55)'; g.lineWidth = 2; g.strokeRect(36, 36, w - 72, h - 72)
     g.strokeStyle = 'rgba(29,36,32,.22)'; g.lineWidth = 1; g.strokeRect(48, 48, w - 96, h - 96)
@@ -260,6 +274,10 @@ export function makeLabel(renderer, textures, { top, name, bottom, accent = '#6f
     g.fillStyle = accent; g.fillRect(w / 2 - 28, 362, 56, 2)
     g.fillStyle = 'rgba(29,36,32,.75)'; g.font = '600 22px Manrope, Arial, sans-serif'
     spaced(g, bottom, w / 2, 420, 7)
+    if (palette && palette.length) {
+      const gap = 30, x0 = w / 2 - (gap * (palette.length - 1)) / 2
+      palette.forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(x0 + i * gap, 98, 9, 0, Math.PI * 2); g.fill() })
+    }
   }
   draw()
   const tx = new THREE.CanvasTexture(canvas)

@@ -315,3 +315,8 @@ p { margin: 0; }
   .story-hint i::after, .story-loading svg { animation: none; }
   .btn:active, .film-btn:active { transform: none; }
 }
+
+.contact-card .v-sm { font-size: 22px; overflow-wrap: anywhere; }
+.contact-card .v a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 253, 249, 0.35); text-underline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) { .contact-card .v a:hover { text-decoration-color: var(--milk); } }
+

@@ -1,9 +1,11 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import Logo from './Logo.jsx'
 
 const PHONE_DISPLAY = '99599 20555'
 const PHONE_RAW = '9959920555'
-const ADDRESS = 'No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad'
+const ADDRESS = 'No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad 500057'
+const EMAIL = 'ravi_suragani@yahoo.com'
+const SITE = 'zamora.com'
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`
 
 export default function Contact() {
@@ -23,17 +25,18 @@ export default function Contact() {
           <div>
             <h2>Come in, or call to order.</h2>
             <p className="contact-lede">
-              Pick up Zamora Donkey Milk or Zamora Soursop at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
+              Pick up Zamora Donkey Milk Lotion or Zamora Soursop at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
             </p>
             <div className="actions">
               <a className="btn btn-milk" href={`tel:+91${PHONE_RAW}`}>Call to order</a>
+              <a className="btn btn-outline-light" href={`mailto:${EMAIL}`}>Email us</a>
               <a className="btn btn-outline-light" href={MAPS} target="_blank" rel="noreferrer">Open in Maps</a>
             </div>
           </div>
           <div className="contact-card">
             <div>
               <span className="k">Address</span>
-              <p className="v">No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad &ndash; 57</p>
+              <p className="v">No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad 500057</p>
             </div>
             <div>
               <span className="k">Phone</span>
@@ -42,12 +45,16 @@ export default function Contact() {
                 <button type="button" className="copy" onClick={copyPhone}>{label}</button>
               </div>
             </div>
+            <div>
+              <span className="k">Email</span>
+              <p className="v v-sm"><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+            </div>
           </div>
         </div>
 
         <footer className="foot">
           <Logo tone="light" />
-          <p>&copy; {new Date().getFullYear()} Zamora Skin Care &middot; Hyderabad</p>
+          <p>&copy; {new Date().getFullYear()} Zamora Skin Care &middot; {SITE} &middot; Hyderabad</p>
           <p className="disc">
             The benefits described reflect the brand&rsquo;s traditional use and are not medical advice.
             Patch test before first use and stop if irritation occurs.

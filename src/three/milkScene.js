@@ -1,7 +1,7 @@
-// Zamora Donkey Milk: pour -> silk -> bottle -> cotton-pad ritual -> product.
-// Each beat has one lead (carafe, surface light, ribbon, pad); splashes and ripples land on impacts.
+// Zamora Donkey Milk face lotion: milk (the ingredient) -> whipped into a lotion -> pump bottle
+// -> pumped onto a cotton pad, three sweeps -> product. One lead per beat; splashes land on impacts.
 import * as THREE from 'three'
-import { clamp, lerp, span, smooth, rnd, v2, taperTube, revealTube, createLiquid, createSplash, glassMaterial, flowTexture, makeLabel } from './kit.js'
+import { lerp, span, smooth, rnd, v2, taperTube, revealTube, createLiquid, createSplash, glassMaterial, flowTexture, makeLabel } from './kit.js'
 import { easeOut, easeInOut } from './motion.js'
 
 export function buildMilkScene(ctx) {
@@ -29,17 +29,28 @@ export function buildMilkScene(ctx) {
   marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping
   marbleTex.repeat.set(2, 1)
   const marble = new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.7 })
-  const porcelain = new THREE.MeshPhysicalMaterial({ color: 0xfdfcfa, roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9, side: THREE.DoubleSide })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a466, metalness: 1, roughness: 0.28, envMapIntensity: 1.1 })
-  const milk = new THREE.MeshPhysicalMaterial({ color: 0xfcfaf5, roughness: 0.26, clearcoat: 0.4, clearcoatRoughness: 0.2, envMapIntensity: 0.7, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
+  const steel = new THREE.MeshStandardMaterial({ color: 0xdfe2e4, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 })
+  const pumpWhite = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f3, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.2 })
+  // three botanical drops fold into the milk; the label wears the same colours
+  const TINTS = [
+    { hex: '#d9718f', x: -0.4, y: 0.16, t: 0.272 }, // rose
+    { hex: '#e8ad4f', x: 0.36, y: 0.26, t: 0.288 }, // saffron honey
+    { hex: '#86b08a', x: 0.04, y: -0.42, t: 0.304 }, // sage
+  ]
+  const PALETTE = TINTS.map((d) => d.hex)
+  const MILK = new THREE.Color('#fbf8f2'), LOTION = new THREE.Color('#f6e2da')
+  const milkMat = new THREE.MeshPhysicalMaterial({ color: 0xfcfaf5, roughness: 0.26, clearcoat: 0.4, clearcoatRoughness: 0.2, envMapIntensity: 0.7, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
+  const columnMat = new THREE.MeshPhysicalMaterial({ color: 0xfbf8f2, roughness: 0.3, clearcoat: 0.4, envMapIntensity: 0.7 })
+  const lotionMat = new THREE.MeshPhysicalMaterial({ color: 0xf7e6de, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.1, envMapIntensity: 0.8, sheen: 0.5, sheenColor: new THREE.Color('#ffffff') })
   const streamMat = new THREE.MeshPhysicalMaterial({ map: flowTexture(tex, '#fbf8f2', '#ffffff'), roughness: 0.22, clearcoat: 0.45, envMapIntensity: 0.75 })
+  const ribbonMat = new THREE.MeshPhysicalMaterial({ map: flowTexture(tex, '#f4ddd3', '#fdf3ee'), roughness: 0.2, clearcoat: 0.7, envMapIntensity: 0.8 })
   const pearlMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.12, iridescence: 1, iridescenceIOR: 1.6, clearcoat: 1, transparent: true, opacity: 0, envMapIntensity: 1.2 })
   const padBump = tex(256, 256, (g, w, h) => {
     g.fillStyle = '#808080'; g.fillRect(0, 0, w, h)
     for (let i = 0; i < 4000; i++) { const v = (110 + Math.random() * 60) | 0; g.fillStyle = `rgb(${v},${v},${v})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 0.6 + Math.random() * 1.8, 0, Math.PI * 2); g.fill() }
   }, false)
   const padMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.95, sheen: 1, sheenRoughness: 0.85, sheenColor: new THREE.Color('#ffffff'), bumpMap: padBump, bumpScale: 1.2 })
-  const PAD_DRY = new THREE.Color('#ffffff'), PAD_WET = new THREE.Color('#f6efe2')
 
   /* ---------- marble pedestal ---------- */
   {
@@ -50,29 +61,36 @@ export function buildMilkScene(ctx) {
     ;[t1, t2].forEach((m) => { m.castShadow = true; m.receiveShadow = true; scene.add(m) })
   }
 
-  /* ---------- porcelain dish + milk surface ---------- */
-  const dish = new THREE.Group()
-  dish.position.set(-0.35, TOP, 0)
-  scene.add(dish)
-  {
-    const pts = [], N = 22
-    for (let i = 0; i <= N; i++) { const th = (i / N) * Math.PI / 2; pts.push([0.95 * Math.sin(th), 0.36 - 0.3 * Math.cos(th)]) }
-    pts.push([0.985, 0.382])
-    for (let i = N; i >= 0; i--) { const th = 0.35 + (i / N) * (Math.PI / 2 - 0.35); pts.push([1.01 * Math.sin(th), 0.37 - 0.34 * Math.cos(th)]) }
-    pts.push([0.36, 0], [0, 0])
-    const m = new THREE.Mesh(new THREE.LatheGeometry(v2(pts), 96), porcelain)
-    m.castShadow = true; m.receiveShadow = true
-    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.985, 0.01, 8, 120), gold)
-    lip.rotation.x = Math.PI / 2; lip.position.y = 0.381
-    dish.add(m, lip)
-  }
-  const innerR = (y) => { const c = clamp((0.36 - y) / 0.3, 0, 1); return 0.95 * Math.sqrt(1 - c * c) }
-  const liq = createLiquid({ base: '#fbf8f2', blend: '#fbf8f2', gloss: 0.7 })
-  dish.add(liq.mesh)
+  /* ---------- glass beaker: the formulation vessel ---------- */
+  const IN_R = 0.54
+  const beaker = new THREE.Group()
+  beaker.position.set(-0.35, TOP, 0)
+  scene.add(beaker)
+  beaker.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.55, 0], [0.562, 0.02], [0.562, 0.78], [0.58, 0.8], [0.548, 0.8], [0.548, 0.03], [0, 0.03]]), 96), glassMaterial()))
+  const columnGeo = new THREE.CylinderGeometry(IN_R, IN_R, 1, 64)
+  columnGeo.translate(0, 0.5, 0)
+  const column = new THREE.Mesh(columnGeo, columnMat)
+  column.position.y = 0.03
+  column.castShadow = true
+  column.visible = false
+  beaker.add(column)
+  const liq = createLiquid({ base: '#fbf8f2', blend: '#f6e2da', gloss: 0.6 })
+  liq.mesh.scale.set(IN_R, IN_R, 1)
+  beaker.add(liq.mesh)
+  TINTS.forEach((d, i) => liq.color(i, d.hex))
+  const tintDrops = TINTS.map((d) => {
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.045, 24, 16), new THREE.MeshPhysicalMaterial({ color: d.hex, roughness: 0.12, clearcoat: 1, transmission: 0.25, thickness: 0.2 }))
+    m.scale.set(1, 1.25, 1)
+    m.castShadow = true
+    m.visible = false
+    scene.add(m)
+    return m
+  })
+  const tintLanded = TINTS.map(() => false)
 
-  /* ---------- glass carafe that pours (pivot at the mouth) ---------- */
-  const PITCH_REST = new THREE.Vector3(-1.35, TOP + 1.1, -1.05)
-  const PITCH_POUR = new THREE.Vector3(-0.82, 1.95, -0.05)
+  /* ---------- carafe of donkey milk (pivot at the mouth) ---------- */
+  const PITCH_REST = new THREE.Vector3(-1.45, TOP + 1.1, -0.95)
+  const PITCH_POUR = new THREE.Vector3(-0.9, 2.4, -0.05)
   const pitcher = new THREE.Group()
   pitcher.position.copy(PITCH_REST)
   scene.add(pitcher)
@@ -80,215 +98,284 @@ export function buildMilkScene(ctx) {
   pBody.position.y = -1.1
   pitcher.add(pBody)
   pBody.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.25, 0], [0.3, 0.04], [0.33, 0.2], [0.33, 0.55], [0.28, 0.72], [0.18, 0.86], [0.15, 0.95], [0.16, 1.05], [0.18, 1.1], [0.15, 1.1], [0.13, 1.02]]), 64), glassMaterial()))
-  const pMilk = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0.03], [0.31, 0.03], [0.31, 0.55], [0.27, 0.7], [0, 0.7]]), 48), milk)
+  const pMilk = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0.03], [0.31, 0.03], [0.31, 0.55], [0.27, 0.7], [0, 0.7]]), 48), milkMat)
   pMilk.castShadow = true
   pBody.add(pMilk)
 
   const STREAM_SEG = 90, STREAM_RAD = 12
   const streamCurve = new THREE.CatmullRomCurve3([
     PITCH_POUR.clone(),
-    new THREE.Vector3(-0.7, 1.84, -0.04),
-    new THREE.Vector3(-0.58, 1.5, -0.02),
-    new THREE.Vector3(-0.5, 1.0, 0),
-    new THREE.Vector3(-0.47, TOP + 0.08, 0),
+    new THREE.Vector3(-0.78, 2.28, -0.04),
+    new THREE.Vector3(-0.64, 1.85, -0.02),
+    new THREE.Vector3(-0.55, 1.25, 0),
+    new THREE.Vector3(-0.5, TOP + 0.06, 0),
   ])
-  const stream = new THREE.Mesh(taperTube(streamCurve, STREAM_SEG, 0.032, STREAM_RAD, (u) => lerp(1.25, 0.7, u)), streamMat)
+  const stream = new THREE.Mesh(taperTube(streamCurve, STREAM_SEG, 0.03, STREAM_RAD, (u) => lerp(1.25, 0.7, u)), streamMat)
   stream.visible = false
   scene.add(stream)
 
-  const splash = createSplash(scene, milk, 120)
+  const splash = createSplash(scene, milkMat, 120)
 
-  /* ---------- pearls of light over the silk (decoration: fades, barely moves) ---------- */
+  /* ---------- whisk that turns milk into lotion ---------- */
+  const whisk = new THREE.Group()
+  whisk.visible = false
+  scene.add(whisk)
+  {
+    const loopGeo = new THREE.TorusGeometry(0.11, 0.0045, 6, 48)
+    for (let i = 0; i < 6; i++) {
+      const loop = new THREE.Mesh(loopGeo, steel)
+      loop.scale.set(1, 1.8, 1)
+      loop.position.y = 0.2
+      loop.rotation.y = (i / 6) * Math.PI
+      loop.castShadow = true
+      whisk.add(loop)
+    }
+    const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.72, 20), steel)
+    handle.position.y = 0.74
+    handle.castShadow = true
+    whisk.add(handle)
+  }
+  const WHISK_OUT = new THREE.Vector3(0.9, TOP + 2.3, -0.2)
+
+  /* ---------- pearls of light while it whips (decoration: fades, barely moves) ---------- */
   const PEARL_N = NARROW ? 10 : 16
-  const pearlGeo = new THREE.SphereGeometry(0.035, 20, 14)
+  const pearlGeo = new THREE.SphereGeometry(0.03, 20, 14)
   const pearls = Array.from({ length: PEARL_N }, (_, i) => {
     const m = new THREE.Mesh(pearlGeo, pearlMat)
-    m.userData = { a: (i / PEARL_N) * Math.PI * 2 + rnd(-0.2, 0.2), r: rnd(0.35, 0.75), lift: rnd(0.06, 0.18), ph: rnd(0, 6.28), d: 0.05 * Math.sqrt(i / (PEARL_N - 1)) }
+    m.userData = { a: (i / PEARL_N) * Math.PI * 2 + rnd(-0.2, 0.2), r: rnd(0.22, 0.46), lift: rnd(0.06, 0.18), ph: rnd(0, 6.28), d: 0.04 * Math.sqrt(i / (PEARL_N - 1)) }
     m.scale.setScalar(rnd(0.7, 1.3))
     m.visible = false
-    dish.add(m)
+    beaker.add(m)
     return m
   })
 
-  /* ---------- the product: frosted bottle ---------- */
+  /* ---------- the product: frosted pump bottle ---------- */
   const product = new THREE.Group()
   product.position.set(1.2, TOP, 0.15)
   scene.add(product)
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP)
-  product.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.3, 0], [0.33, 0.03], [0.34, 0.08], [0.34, 0.92], [0.31, 1.04], [0.2, 1.13], [0.14, 1.17], [0.135, 1.3], [0.105, 1.3], [0.105, 1.18]]), 96), glassMaterial({ roughness: 0.34, thickness: 0.4 })))
+  product.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.3, 0], [0.33, 0.03], [0.34, 0.08], [0.34, 0.9], [0.32, 1.0], [0.22, 1.07], [0.15, 1.1], [0.14, 1.18], [0.11, 1.18], [0.11, 1.1]]), 96), glassMaterial({ roughness: 0.34, thickness: 0.4 })))
   const fillMesh = new THREE.Mesh(
-    new THREE.LatheGeometry(v2([[0, 0.03], [0.31, 0.03], [0.316, 0.08], [0.316, 0.9], [0.28, 1.0], [0, 1.0]]), 64),
-    new THREE.MeshPhysicalMaterial({ color: 0xfbf8f2, roughness: 0.3, clearcoat: 0.3, side: THREE.DoubleSide, clippingPlanes: [clip], clipShadows: true }),
+    new THREE.LatheGeometry(v2([[0, 0.03], [0.31, 0.03], [0.316, 0.08], [0.316, 0.88], [0.27, 0.97], [0, 0.97]]), 64),
+    new THREE.MeshPhysicalMaterial({ color: 0xf5e0d7, roughness: 0.28, clearcoat: 0.4, side: THREE.DoubleSide, clippingPlanes: [clip], clipShadows: true }),
   )
   fillMesh.castShadow = true
   fillMesh.visible = false
   product.add(fillMesh)
-  const fillTop = new THREE.Mesh(new THREE.CircleGeometry(0.314, 48), new THREE.MeshPhysicalMaterial({ color: 0xfdfbf7, roughness: 0.22, clearcoat: 0.5 }))
+  const fillTop = new THREE.Mesh(new THREE.CircleGeometry(0.314, 48), lotionMat)
   fillTop.rotation.x = -Math.PI / 2
   fillTop.visible = false
   product.add(fillTop)
   const label = new THREE.Mesh(
     new THREE.CylinderGeometry(0.347, 0.347, 0.4, 72, 1, true, -1.15, 2.3),
-    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'DONKEY MILK', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#a93f63' }, isDisposed), roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'DONKEY MILK FACE LOTION', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#a93f63', palette: PALETTE }, isDisposed), roughness: 0.85 }),
   )
   label.position.y = 0.48
   label.castShadow = true
   product.add(label)
-  const cap = new THREE.Group()
-  product.add(cap)
+
+  // pump: collar + dip tube stay with the head assembly; the actuator moves on each press
+  const pump = new THREE.Group()
+  product.add(pump)
+  const act = new THREE.Group()
   {
-    const c1 = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.24, 48), gold); c1.position.y = 1.4
-    const c2 = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.155, 0.03, 48), gold); c2.position.y = 1.535
-    ;[c1, c2].forEach((m) => { m.castShadow = true })
-    cap.add(c1, c2)
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.09, 48), gold); collar.position.y = 1.22
+    const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 1.08, 10), pumpWhite); tube.position.y = 0.66
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.16, 20), pumpWhite); stem.position.y = 1.33
+    const head = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.11, 0.11, 40), pumpWhite); head.position.y = 1.45
+    const nozzle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.03, 0.22, 16), pumpWhite)
+    nozzle.rotation.z = Math.PI / 2; nozzle.position.set(-0.16, 1.46, 0)
+    ;[collar, stem, head, nozzle].forEach((m) => { m.castShadow = true })
+    act.add(stem, head, nozzle)
+    pump.add(collar, tube, act)
   }
+  const NOZZLE_TIP = new THREE.Vector3(-0.27, 1.43, 0)
 
   const RIB_SEG = 110, RIB_RAD = 12
   const ribbonCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(-0.3, TOP + 0.16, 0),
-    new THREE.Vector3(-0.12, TOP + 0.95, 0.05),
-    new THREE.Vector3(0.32, TOP + 1.62, 0.1),
-    new THREE.Vector3(0.88, TOP + 1.86, 0.14),
-    new THREE.Vector3(1.18, TOP + 1.6, 0.15),
+    new THREE.Vector3(-0.3, TOP + 0.3, 0),
+    new THREE.Vector3(-0.1, TOP + 1.05, 0.05),
+    new THREE.Vector3(0.34, TOP + 1.7, 0.1),
+    new THREE.Vector3(0.9, TOP + 1.9, 0.14),
+    new THREE.Vector3(1.18, TOP + 1.62, 0.15),
     new THREE.Vector3(1.2, TOP + 1.05, 0.15),
     new THREE.Vector3(1.2, TOP + 0.25, 0.15),
   ])
-  const ribbon = new THREE.Mesh(taperTube(ribbonCurve, RIB_SEG, 0.04, RIB_RAD, (u) => 1.15 - 0.35 * u), streamMat)
+  const ribbon = new THREE.Mesh(taperTube(ribbonCurve, RIB_SEG, 0.045, RIB_RAD, (u) => 1.1 - 0.35 * u), ribbonMat)
   ribbon.visible = false
   scene.add(ribbon)
 
-  /* ---------- cotton pad for the ritual ---------- */
+  /* ---------- cotton pad, the lotion it receives, and the drops from the pump ---------- */
   const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.034, 48, 1), padMat)
   pad.castShadow = true
   scene.add(pad)
-  const PAD_A = new THREE.Vector3(0.45, TOP + 0.017, 1.0)
-  const PAD_HOVER = new THREE.Vector3(-0.35, TOP + 0.78, 0.05)
-  const PAD_LIFT = new THREE.Vector3(-0.05, TOP + 1.0, 0.45)
-  const SWEEP = new THREE.Vector3(0.15, TOP + 1.0, 0.55)
-  const PAD_B = new THREE.Vector3(0.55, TOP + 0.017, 0.92)
+  const dollop = new THREE.Mesh(new THREE.SphereGeometry(0.06, 24, 16), lotionMat)
+  dollop.scale.set(1, 0.5, 1)
+  dollop.position.y = 0.03
+  dollop.visible = false
+  pad.add(dollop)
+  const dropGeo = new THREE.SphereGeometry(0.028, 16, 12)
+  const drops = [new THREE.Mesh(dropGeo, lotionMat), new THREE.Mesh(dropGeo, lotionMat)]
+  drops.forEach((d) => { d.visible = false; d.scale.set(1, 1.3, 1); scene.add(d) })
+  const PAD_A = new THREE.Vector3(0.55, TOP + 0.017, 0.95)
+  const PAD_B = new THREE.Vector3(0.5, TOP + 0.017, 0.9)
+  const SWEEP = new THREE.Vector3(0.35, TOP + 1.0, 0.7)
 
   /* ---------- choreography ---------- */
   const cam = [
-    { p: 0.0, v: [0.6, 2.8, 7.4, 0.2, 1.1, 0, 30] },
-    { p: 0.1, v: [-0.5, 2.7, 5.8, -0.5, 1.2, -0.2, 30] },
-    { p: 0.2, v: [0.9, 2.4, 4.9, -0.5, 1.0, 0, 31] },
-    { p: 0.34, v: [-0.25, 3.5, 3.3, -0.35, 0.45, 0, 33] },
-    { p: 0.45, v: [-1.5, 2.2, 3.7, -0.35, 0.5, 0, 33] },
-    { p: 0.56, v: [0.6, 2.7, 5.7, 0.45, 1.05, 0.05, 31] },
-    { p: 0.65, v: [1.6, 2.2, 4.8, 1.0, 1.2, 0.1, 31] },
-    { p: 0.75, v: [0.3, 2.6, 4.7, -0.15, 0.85, 0.3, 32] },
-    { p: 0.84, v: [0.7, 2.0, 4.4, 0.15, 1.05, 0.45, 32] },
-    { p: 0.93, v: [1.8, 1.7, 4.5, 1.15, 1.05, 0.2, 30] },
+    { p: 0.0, v: [0.6, 2.8, 7.4, 0.25, 1.15, 0, 30] },
+    { p: 0.1, v: [-0.6, 2.6, 5.6, -0.55, 1.35, -0.2, 30] },
+    { p: 0.2, v: [0.9, 2.5, 4.9, -0.45, 1.1, 0, 31] },
+    { p: 0.33, v: [-0.1, 3.4, 3.2, -0.35, 0.8, 0, 33] },
+    { p: 0.43, v: [-1.4, 2.3, 3.4, -0.35, 0.9, 0, 33] },
+    { p: 0.53, v: [0.6, 2.7, 5.6, 0.45, 1.15, 0.05, 31] },
+    { p: 0.62, v: [1.6, 2.3, 4.7, 1.0, 1.25, 0.1, 31] },
+    { p: 0.72, v: [0.6, 2.1, 4.2, 0.85, 1.45, 0.3, 31] },
+    { p: 0.8, v: [0.3, 2.2, 4.3, 0.4, 1.3, 0.5, 32] },
+    { p: 0.92, v: [1.8, 1.7, 4.5, 1.15, 1.05, 0.2, 30] },
     { p: 1.0, v: [2.2, 1.8, 5.0, 1.2, 1.0, 0.25, 30] },
   ]
 
-  const tmp = new THREE.Vector3()
-  let lastImp = -1, crownHit = false, dipHit = false
+  const tmp = new THREE.Vector3(), tip = new THREE.Vector3(), under = new THREE.Vector3()
+  const tri = (k) => Math.sin(k * Math.PI) // press down and release
+  let lastImp = -1, crownHit = false
 
   const update = (p, dt, t, quiet) => {
-    /* milk level: pour fills the dish, the bottle drains some of it */
-    const pour = easeInOut(span(p, 0.165, 0.27))
-    const level = lerp(0.065, 0.27, pour) - 0.09 * easeInOut(span(p, 0.55, 0.66))
-    const R = Math.max(0.04, innerR(level) - 0.012)
+    /* level in the beaker: milk fills it, the bottle draws the lotion off */
+    const pour = easeInOut(span(p, 0.155, 0.25))
+    const level = lerp(0.04, 0.5, pour) - 0.2 * easeInOut(span(p, 0.52, 0.64))
     const surfY = TOP + level
-    liq.mesh.visible = p > 0.168
+    column.visible = p > 0.158
+    column.scale.y = Math.max(0.001, level - 0.03)
+    liq.mesh.visible = column.visible
     liq.mesh.position.y = level
-    liq.mesh.scale.set(R, R, 1)
-    const pourOn = span(p, 0.168, 0.19) * (1 - span(p, 0.262, 0.285))
+    const pourOn = span(p, 0.158, 0.175) * (1 - span(p, 0.235, 0.255))
+    const whip = easeInOut(span(p, 0.37, 0.45)) // swirl the colours first, then blend to lotion
     liq.u.uTime.value = t
-    liq.u.uStir.value = 0.35 * smooth(0.33, 0.37, p) * (1 - smooth(0.45, 0.49, p)) + pourOn * 0.18
-    // silk beat: the light glides across the surface
-    const la = span(p, 0.32, 0.5) * Math.PI * 1.4 + 0.6
-    liq.u.uLight.value.set(Math.cos(la) * 4, 7, Math.sin(la) * 4).normalize()
+    liq.u.uStir.value = 0.9 * smooth(0.335, 0.355, p) * (1 - smooth(0.42, 0.445, p)) + pourOn * 0.18
+    liq.u.uMix.value = whip // milk -> pearly lotion
+    liq.u.uGloss.value = 0.6 + 0.35 * whip
+    columnMat.color.copy(MILK).lerp(LOTION, whip)
 
     /* carafe: lift (lead), tilt, pour, set back down */
-    const lift = easeInOut(span(p, 0.085, 0.135))
-    const back = easeInOut(span(p, 0.295, 0.335))
+    const lift = easeInOut(span(p, 0.085, 0.13))
+    const back = easeInOut(span(p, 0.265, 0.3))
     tmp.copy(PITCH_REST).lerp(PITCH_POUR, lift).lerp(PITCH_REST, back)
     pitcher.position.copy(tmp)
-    const tilt = easeInOut(span(p, 0.13, 0.165)) * (1 - easeInOut(span(p, 0.27, 0.3)))
+    const tilt = easeInOut(span(p, 0.125, 0.155)) * (1 - easeInOut(span(p, 0.24, 0.27)))
     pitcher.rotation.z = -2.15 * tilt + Math.sin(t * 1.3) * 0.012 * amb * tilt
     pMilk.scale.y = lerp(1, 0.25, pour)
 
-    const head = span(p, 0.163, 0.186)
-    revealTube(stream, STREAM_SEG, STREAM_RAD, head, span(p, 0.266, 0.29))
+    const head = span(p, 0.15, 0.17)
+    revealTube(stream, STREAM_SEG, STREAM_RAD, head, span(p, 0.24, 0.26))
     streamMat.map.offset.x -= dt * 1.8
-    // the crown splash lands on first contact, the ripples keep time with the stream
+    const hitX = -0.15 / IN_R
     if (head >= 1 && !crownHit && !quiet) {
-      liq.impact(-0.12 / R, 0, 1.0, t)
-      splash.spawn(dish.position.x - 0.12, surfY + 0.01, 0, 26, 2.0, 0.026)
+      liq.impact(hitX, 0, 1.0, t)
+      splash.spawn(beaker.position.x - 0.15, surfY + 0.01, 0, 22, 1.8, 0.024)
     }
     crownHit = head >= 1
     if (!quiet && pourOn > 0.3) {
-      if (t - lastImp > 0.2) { lastImp = t; liq.impact(-0.12 / R, 0, 0.35, t) }
-      if (Math.random() < dt * 30) splash.spawn(dish.position.x - 0.12, surfY + 0.01, 0, 2, 0.9, 0.018)
+      if (t - lastImp > 0.2) { lastImp = t; liq.impact(hitX, 0, 0.35, t) }
+      if (Math.random() < dt * 30) splash.spawn(beaker.position.x - 0.15, surfY + 0.01, 0, 2, 0.9, 0.018)
     }
 
-    /* pearls over the silk */
-    const pearlOp = smooth(0.34, 0.38, p) * (1 - smooth(0.45, 0.49, p))
+    /* botanical drops: fall one by one, ring the surface, bloom into colour */
+    TINTS.forEach((d, i) => {
+      const e = span(p, d.t - 0.02, d.t)
+      const m = tintDrops[i]
+      const wx = beaker.position.x + d.x * IN_R, wz = beaker.position.z - d.y * IN_R
+      m.visible = e > 0 && e < 1
+      if (m.visible) m.position.set(wx, lerp(TOP + 2.3, surfY + 0.03, e * e), wz)
+      const landed = e >= 1
+      if (landed && !tintLanded[i] && !quiet) {
+        liq.impact(d.x, d.y, 0.7, t)
+        splash.spawn(wx, surfY + 0.01, wz, 8, 1.1, 0.016)
+      }
+      tintLanded[i] = landed
+      const bloom = easeOut(span(p, d.t, d.t + 0.05))
+      liq.pigment(i, d.x, d.y, lerp(0.05, 0.34, bloom), landed ? 1 : 0)
+    })
+
+    /* whisk: dips in, spins two orbits, lifts out */
+    whisk.visible = p > 0.29 && p < 0.465
+    if (whisk.visible) {
+      const phi = easeInOut(span(p, 0.335, 0.43)) * Math.PI * 4
+      tmp.set(beaker.position.x + Math.cos(phi) * 0.12, surfY - 0.12, beaker.position.z + Math.sin(phi) * 0.12)
+      whisk.position.copy(WHISK_OUT).lerp(tmp, easeOut(span(p, 0.3, 0.335))).lerp(WHISK_OUT, easeOut(span(p, 0.43, 0.465)))
+      whisk.rotation.set(0.15 * Math.sin(phi), phi * 3, 0.15 * Math.cos(phi))
+    }
+
+    /* pearls while it whips */
+    const pearlOp = smooth(0.34, 0.37, p) * (1 - smooth(0.44, 0.47, p))
     pearlMat.opacity = pearlOp
-    const drift = span(p, 0.32, 0.5) * 1.4
     pearls.forEach((m) => {
       const d = m.userData
       m.visible = pearlOp > 0.01
       if (!m.visible) return
-      const rise = easeOut(span(p, 0.34 + d.d, 0.41 + d.d)) * d.lift
-      const ang = d.a + drift + Math.sin(t * 0.3 + d.ph) * 0.05 * amb
-      const r = Math.min(d.r, R - 0.06)
-      m.position.set(Math.cos(ang) * r, level + 0.04 + rise + Math.sin(t * 1.2 + d.ph) * 0.012 * amb, Math.sin(ang) * r)
+      const rise = easeOut(span(p, 0.34 + d.d, 0.4 + d.d)) * d.lift
+      const ang = d.a + whip * 2.2 + Math.sin(t * 0.3 + d.ph) * 0.05 * amb
+      m.position.set(Math.cos(ang) * d.r, level + 0.04 + rise + Math.sin(t * 1.2 + d.ph) * 0.012 * amb, Math.sin(ang) * d.r)
     })
 
-    /* bottle: cap off, ribbon flows in, fills, cap reseats */
-    const capOff = easeOut(span(p, 0.5, 0.535)) * (1 - easeInOut(span(p, 0.665, 0.7)))
-    cap.position.set(capOff * 0.55, capOff * 0.95, 0)
-    cap.rotation.set(0, capOff * 2.4, -capOff * 0.2)
-    revealTube(ribbon, RIB_SEG, RIB_RAD, span(p, 0.535, 0.575), span(p, 0.625, 0.66))
-    const fill = easeInOut(span(p, 0.55, 0.66))
-    const fy = lerp(0.035, 0.9, fill)
+    /* bottle: pump off, lotion ribbons in, fills, pump screws back on */
+    const pumpOff = easeOut(span(p, 0.48, 0.51)) * (1 - easeInOut(span(p, 0.645, 0.675)))
+    pump.position.set(pumpOff * 0.5, pumpOff * 0.95, 0)
+    pump.rotation.set(0, pumpOff * 2.4, -pumpOff * 0.2)
+    revealTube(ribbon, RIB_SEG, RIB_RAD, span(p, 0.51, 0.55), span(p, 0.6, 0.635))
+    ribbonMat.map.offset.x -= dt * 1.4
+    const fill = easeInOut(span(p, 0.525, 0.64))
+    const fy = lerp(0.035, 0.86, fill)
     fillMesh.visible = fill > 0.002
     fillTop.visible = fillMesh.visible
     fillTop.position.y = fy
     clip.constant = product.position.y + fy
-    product.rotation.y = -0.35 + easeInOut(span(p, 0.88, 1)) * 0.6 + Math.sin(t * 0.35) * 0.03 * amb
+    // nozzle faces front-left for the ritual, then the label turns to camera
+    const ritual = p > 0.66 && p < 0.88
+    product.rotation.y = lerp(0.6, 0.15, easeInOut(span(p, 0.88, 1))) + (ritual ? 0 : Math.sin(t * 0.35) * 0.03 * amb)
 
-    /* cotton pad: rise, dip, lift, three sweeps, settle */
+    /* ritual: pad rises under the nozzle, two presses, two drops, three sweeps, settle */
+    act.position.y = -0.05 * (tri(span(p, 0.715, 0.735)) + tri(span(p, 0.74, 0.76)))
+    product.updateMatrixWorld()
+    tip.copy(NOZZLE_TIP)
+    product.localToWorld(tip)
+    under.set(tip.x, tip.y - 0.34, tip.z)
     let px, py, pz, rx = 0
-    if (p < 0.735) {
-      const k = easeOut(span(p, 0.7, 0.735))
-      px = lerp(PAD_A.x, PAD_HOVER.x, k); py = lerp(PAD_A.y, PAD_HOVER.y, k) + Math.sin(k * Math.PI) * 0.2; pz = lerp(PAD_A.z, PAD_HOVER.z, k)
-    } else if (p < 0.76) {
-      const k = easeInOut(span(p, 0.735, 0.755))
-      px = PAD_HOVER.x; pz = PAD_HOVER.z; py = lerp(PAD_HOVER.y, surfY + 0.02, k)
-    } else if (p < 0.78) {
-      const k = easeOut(span(p, 0.76, 0.78))
-      px = lerp(PAD_HOVER.x, PAD_LIFT.x, k); py = lerp(surfY + 0.02, PAD_LIFT.y, k); pz = lerp(PAD_HOVER.z, PAD_LIFT.z, k); rx = 1.25 * k
-    } else if (p < 0.85) {
-      const s = span(p, 0.78, 0.85)
+    if (p < 0.77) {
+      const k = easeOut(span(p, 0.68, 0.71))
+      px = lerp(PAD_A.x, under.x, k); py = lerp(PAD_A.y, under.y, k) + Math.sin(k * Math.PI) * 0.15; pz = lerp(PAD_A.z, under.z, k)
+    } else if (p < 0.84) {
+      const s = span(p, 0.77, 0.84)
       const a = easeInOut(s) * Math.PI * 6
       const blend = Math.min(1, s * 8)
-      px = lerp(PAD_LIFT.x, SWEEP.x + Math.cos(a) * 0.3, blend)
-      py = lerp(PAD_LIFT.y, SWEEP.y + Math.sin(a * 2) * 0.05, blend)
-      pz = lerp(PAD_LIFT.z, SWEEP.z + Math.sin(a) * 0.16, blend)
-      rx = 1.25
-      if (!quiet && Math.random() < dt * 5) splash.spawn(px, py - 0.03, pz, 1, 0.3, 0.012)
+      px = lerp(under.x, SWEEP.x + Math.cos(a) * 0.3, blend)
+      py = lerp(under.y, SWEEP.y + Math.sin(a * 2) * 0.05, blend)
+      pz = lerp(under.z, SWEEP.z + Math.sin(a) * 0.16, blend)
+      rx = 1.25 * blend
     } else {
-      const k = easeOut(span(p, 0.85, 0.88))
+      const k = easeOut(span(p, 0.84, 0.87))
       px = lerp(SWEEP.x + 0.3, PAD_B.x, k); py = lerp(SWEEP.y, PAD_B.y, k); pz = lerp(SWEEP.z, PAD_B.z, k); rx = 1.25 * (1 - k)
     }
     pad.position.set(px, py, pz)
     pad.rotation.set(rx, 0, 0)
-    padMat.color.copy(PAD_DRY).lerp(PAD_WET, span(p, 0.75, 0.76))
-    const dipped = p >= 0.752 && p < 0.79
-    if (dipped && !dipHit && !quiet) {
-      liq.impact(0, -0.05 / R, 0.8, t)
-      splash.spawn(PAD_HOVER.x, surfY + 0.01, PAD_HOVER.z, 8, 0.9, 0.016)
+    // each press releases a drop that falls onto the pad
+    ;[[0.725, 0.74], [0.75, 0.765]].forEach(([a, b], i) => {
+      const e = span(p, a, b)
+      drops[i].visible = e > 0 && e < 1
+      if (drops[i].visible) drops[i].position.set(lerp(tip.x, under.x, e), lerp(tip.y, under.y + 0.04, e * e), lerp(tip.z, under.z, e))
+    })
+    const grow = 0.55 * span(p, 0.74, 0.745) + 0.45 * span(p, 0.765, 0.77)
+    const spread = span(p, 0.77, 0.84)
+    dollop.visible = grow > 0.01
+    if (dollop.visible) {
+      const s = (0.6 + 0.4 * grow) * (1 - 0.55 * spread)
+      dollop.scale.set(s * (1 + 0.8 * spread), s * 0.5 * (1 - 0.5 * spread), s * (1 + 0.8 * spread))
     }
-    dipHit = dipped
 
     splash.update(dt, (q) => {
       if (q.y < TOP + 0.005) return true
-      const dx = q.x - dish.position.x, dz = q.z - dish.position.z
-      return q.y < surfY && dx * dx + dz * dz < R * R
+      const dx = q.x - beaker.position.x, dz = q.z - beaker.position.z
+      return q.y < surfY && dx * dx + dz * dz < IN_R * IN_R
     })
   }
 

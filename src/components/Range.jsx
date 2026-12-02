@@ -1,9 +1,9 @@
-// The two products side by side, each linking back to its own story.
+﻿// The two products side by side, each linking back to its own story.
 const PRODUCTS = [
   {
     id: 'milk',
-    name: 'Zamora Donkey Milk',
-    line: 'A light face milk from the Zamora breed, applied with a cotton pad.',
+    name: 'Zamora Donkey Milk Lotion',
+    line: 'A silky face lotion made from Zamora donkey milk, pumped onto a cotton pad.',
     points: ['Lactoferrin to keep pores clear', 'Natural retinol for fine lines and dark circles', 'Omega 3 & 6 to hold in moisture'],
   },
   {
@@ -21,7 +21,7 @@ export default function Range() {
         <div className="sec-head">
           <h2 className="sec-title">Two elixirs. One daily ritual.</h2>
           <p className="lede">
-            Use them on their own or together: the milk to cleanse and hydrate, the soursop cream to brighten.
+            Use them on their own or together: the milk lotion to cleanse and hydrate, the soursop cream to brighten.
           </p>
         </div>
         <div className="range-grid">

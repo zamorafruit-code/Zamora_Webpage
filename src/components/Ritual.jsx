@@ -1,4 +1,4 @@
-import { steps, milestones } from '../data.js'
+﻿import { steps, milestones } from '../data.js'
 
 export default function Ritual() {
   return (
@@ -7,7 +7,7 @@ export default function Ritual() {
         <div>
           <h2 className="sec-title">Twenty minutes, once a day.</h2>
           <p className="lede" style={{ marginTop: 20 }}>
-            Three light layers of Zamora milk with a cotton pad, a short rest, then rinse. That is the whole routine.
+            Three light layers of Zamora milk lotion with a cotton pad, a short rest, then rinse. That is the whole routine.
           </p>
           <ol className="steps">
             {steps.map((s, i) => (
