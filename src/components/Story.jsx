@@ -1,14 +1,15 @@
 import { useEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
+import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LogoMark } from './Logo.jsx'
 
 /* Scroll ranges (0..1 of the story section) for each caption. */
 const CHAPTERS = [
   {
-    r: [0, 0.075], hero: true, play: true, eyebrow: 'Zamora · Fruit & Milk Elixir',
-    title: <>Where fruit<br />meets <em>milk.</em></>,
-    body: 'A daily skin elixir made the old way: Zamora milk folded with ripe, vitamin-rich fruit. Scroll to watch one bottle come together.',
+    r: [0, 0.075], hero: true, play: true, eyebrow: 'Zamora · Soursop & Milk Elixir',
+    title: <>Where soursop<br />meets <em>milk.</em></>,
+    body: 'A daily skin elixir made the old way: Zamora milk folded with ripe soursop. Scroll to watch one bottle come together.',
   },
   {
     r: [0.09, 0.285], eyebrow: '01 — The milk',
@@ -16,14 +17,14 @@ const CHAPTERS = [
     body: "From the Zamora breed, prized since Cleopatra's milk baths. Rich in lactoferrin, amino acids, omega 3 & 6 and natural retinol.",
   },
   {
-    r: [0.305, 0.48], eyebrow: '02 — The fruit',
-    title: <>Ripe fruit,<br /><em>dropped in whole.</em></>,
-    body: 'Vitamin C and antioxidants that brighten tired skin and neutralise the free radicals behind early ageing.',
+    r: [0.305, 0.48], eyebrow: '02 — The soursop',
+    title: <>Ripe soursop,<br /><em>cut fresh.</em></>,
+    body: 'Creamy soursop flesh brings vitamin C and antioxidants that brighten tired skin and help defend it from everyday damage.',
   },
   {
     r: [0.5, 0.645], eyebrow: '03 — The blend',
     title: <>Folded into<br /><em>one elixir.</em></>,
-    body: "Stirred until fruit and milk turn into one soft blush cream, with nutrients close to your skin's own, ready to absorb.",
+    body: "Stirred until soursop and milk turn into one silky cream, with nutrients close to your skin's own, ready to absorb.",
   },
   {
     r: [0.665, 0.825], eyebrow: '04 — The bottle',
@@ -39,7 +40,7 @@ const CHAPTERS = [
 
 const STEPS = [
   { label: 'Milk', r: [0.08, 0.3] },
-  { label: 'Fruit', r: [0.3, 0.5] },
+  { label: 'Soursop', r: [0.3, 0.5] },
   { label: 'Blend', r: [0.5, 0.66] },
   { label: 'Bottle', r: [0.66, 0.845] },
   { label: 'Glow', r: [0.845, 1.01] },
@@ -47,7 +48,7 @@ const STEPS = [
 
 const QUALITIES = [['smooth', 'Smooth'], ['high', 'High'], ['ultra', 'Ultra']]
 
-/* Liquid surface: ripples, a stirring vortex, fruit pigment blooming and swirling into the blend. */
+/* Liquid surface: ripples, a stirring vortex, fruit flesh clouding in and swirling into the blend. */
 const LIQ_VERT = /* glsl */ `
 uniform float uTime;
 uniform float uStir;
@@ -118,7 +119,7 @@ void main() {
   float amt = clamp(pa, 0.0, 1.0);
   float bands = 0.5 + 0.5 * sin(sa * 4.0 + r * 12.0);
   amt *= mix(1.0, 0.25 + 1.1 * bands, clamp(uStir, 0.0, 1.0));
-  vec3 col = mix(uMilk, pig, clamp(amt, 0.0, 1.0) * 0.85);
+  vec3 col = mix(uMilk, pig, clamp(amt, 0.0, 1.0) * 0.9);
   col = mix(col, uBlend, uMix);
   col *= 0.985 + 0.015 * sin(r * 24.0 + a * 3.0 + uTime * 0.3);
   vec3 N = normalize(vN);
@@ -278,53 +279,93 @@ export default function Story() {
       stoneTex.wrapS = stoneTex.wrapT = THREE.RepeatWrapping
       stoneTex.repeat.set(3, 1)
 
-      const seedGrid = (g, w, h, dimple, seed, rw, rh) => {
-        const rows = 16, cols = 20
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-          const x = ((c + (r % 2) * 0.5) / cols) * w + rnd(-3, 3)
-          const y = ((r + 0.6) / rows) * h + rnd(-3, 3)
-          g.fillStyle = dimple; g.beginPath(); g.ellipse(x, y, 7, 9, 0, 0, Math.PI * 2); g.fill()
-          g.fillStyle = seed; g.beginPath(); g.ellipse(x, y - 1, rw, rh, 0, 0, Math.PI * 2); g.fill()
-        }
-      }
-      const berryMap = canvasTex(512, 512, (g, w, h) => {
+      /* soursop skin: mottled green with the areole pattern each spine grows from */
+      const SKIN_COLS = 20, SKIN_ROWS = 13
+      const skinTex = canvasTex(1024, 512, (g, w, h) => {
         const gr = g.createLinearGradient(0, 0, 0, h)
-        gr.addColorStop(0, '#f2706d'); gr.addColorStop(0.18, '#e0384c'); gr.addColorStop(0.7, '#c41f37'); gr.addColorStop(1, '#a0162b')
+        gr.addColorStop(0, '#6c9440'); gr.addColorStop(0.5, '#5e8a36'); gr.addColorStop(1, '#4f7a2d')
         g.fillStyle = gr; g.fillRect(0, 0, w, h)
-        seedGrid(g, w, h, 'rgba(110,10,25,0.35)', '#f2cf73', 2.6, 3.6)
+        for (let i = 0; i < 700; i++) {
+          g.fillStyle = Math.random() < 0.5
+            ? `rgba(150,180,90,${(Math.random() * 0.18).toFixed(3)})`
+            : `rgba(40,70,25,${(Math.random() * 0.18).toFixed(3)})`
+          g.beginPath(); g.ellipse(Math.random() * w, Math.random() * h, 6 + Math.random() * 30, 4 + Math.random() * 18, Math.random() * 3, 0, Math.PI * 2); g.fill()
+        }
+        for (let r = 0; r < SKIN_ROWS; r++) for (let c = 0; c < SKIN_COLS; c++) {
+          const x = ((c + (r % 2) * 0.5) / SKIN_COLS) * w, y = ((r + 0.5) / SKIN_ROWS) * h
+          g.strokeStyle = 'rgba(45,72,26,0.35)'; g.lineWidth = 2
+          g.beginPath(); g.ellipse(x, y, (w / SKIN_COLS) * 0.42, (h / SKIN_ROWS) * 0.42, 0, 0, Math.PI * 2); g.stroke()
+          g.fillStyle = 'rgba(190,205,120,0.35)'; g.beginPath(); g.arc(x, y, 3.5, 0, Math.PI * 2); g.fill()
+        }
       })
-      const berryBump = canvasTex(512, 512, (g, w, h) => {
-        g.fillStyle = '#808080'; g.fillRect(0, 0, w, h)
-        seedGrid(g, w, h, '#4a4a4a', '#c8c8c8', 2.6, 3.6)
-      }, false)
-      const peelBump = canvasTex(512, 256, (g, w, h) => {
-        g.fillStyle = '#8a8a8a'; g.fillRect(0, 0, w, h)
-        for (let i = 0; i < 5000; i++) {
-          const v = (90 + Math.random() * 80) | 0
-          g.fillStyle = `rgb(${v},${v},${v})`
-          g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 0.8 + Math.random() * 1.4, 0, Math.PI * 2); g.fill()
+      const skinBump = canvasTex(1024, 512, (g, w, h) => {
+        g.fillStyle = '#7a7a7a'; g.fillRect(0, 0, w, h)
+        for (let r = 0; r < SKIN_ROWS; r++) for (let c = 0; c < SKIN_COLS; c++) {
+          const x = ((c + (r % 2) * 0.5) / SKIN_COLS) * w, y = ((r + 0.5) / SKIN_ROWS) * h
+          const rg = g.createRadialGradient(x, y, 1, x, y, (w / SKIN_COLS) * 0.45)
+          rg.addColorStop(0, '#d0d0d0'); rg.addColorStop(1, 'rgba(122,122,122,0)')
+          g.fillStyle = rg; g.beginPath(); g.ellipse(x, y, (w / SKIN_COLS) * 0.45, (h / SKIN_ROWS) * 0.45, 0, 0, Math.PI * 2); g.fill()
         }
       }, false)
-      const sliceTex = canvasTex(512, 512, (g, w, h) => {
-        const cx = w / 2, cy = h / 2, R = w / 2
-        g.fillStyle = '#ee7d1f'; g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.fill()
-        g.fillStyle = '#fbe9cf'; g.beginPath(); g.arc(cx, cy, R * 0.9, 0, Math.PI * 2); g.fill()
-        const n = 10
-        for (let i = 0; i < n; i++) {
-          const a0 = (i / n) * Math.PI * 2 + 0.04, a1 = ((i + 1) / n) * Math.PI * 2 - 0.04, am = (a0 + a1) / 2
-          const gr = g.createRadialGradient(cx, cy, R * 0.05, cx, cy, R * 0.84)
-          gr.addColorStop(0, '#ffc25c'); gr.addColorStop(1, '#f6952a')
-          g.fillStyle = gr; g.beginPath()
-          g.moveTo(cx + Math.cos(am) * R * 0.07, cy + Math.sin(am) * R * 0.07)
-          g.arc(cx, cy, R * 0.84, a0, a1); g.closePath(); g.fill()
-          for (let k = 0; k < 40; k++) {
-            const a = rnd(a0 + 0.03, a1 - 0.03), rr = rnd(R * 0.15, R * 0.8)
-            g.fillStyle = `rgba(255,232,165,${rnd(0.15, 0.4).toFixed(2)})`
-            g.beginPath(); g.ellipse(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, rnd(2, 5), rnd(5, 12), a, 0, Math.PI * 2); g.fill()
-          }
-        }
-        g.fillStyle = '#fdf1dc'; g.beginPath(); g.arc(cx, cy, R * 0.07, 0, Math.PI * 2); g.fill()
+
+      /* soursop shape: broad near the stem, tapering to the tip */
+      const SN = 26
+      const sourProfile = Array.from({ length: SN }, (_, i) => {
+        const s = i / (SN - 1)
+        const r = 0.25 * Math.pow(Math.sin(Math.PI * Math.pow(s, 1.3)), 0.7) * (0.8 + 0.25 * s)
+        return new THREE.Vector2(r, 0.64 * s - 0.32)
       })
+
+      /* cut face: cream flesh, fibres, glossy black seeds, green rind */
+      const faceTex = canvasTex(512, 656, (g, w, h) => {
+        const X = (x) => ((x + 0.25) / 0.5) * w
+        const Y = (y) => (1 - (y + 0.32) / 0.64) * h
+        g.fillStyle = '#f1e9d1'; g.fillRect(0, 0, w, h)
+        const cx = X(0), top = Y(0.24), bot = Y(-0.24)
+        for (let i = 0; i < 420; i++) {
+          const yy = top + Math.random() * (bot - top)
+          const dir = Math.random() < 0.5 ? -1 : 1
+          g.strokeStyle = `rgba(214,200,160,${(0.12 + Math.random() * 0.2).toFixed(3)})`
+          g.lineWidth = 1 + Math.random() * 2
+          g.beginPath(); g.moveTo(cx, yy)
+          g.quadraticCurveTo(cx + dir * w * 0.2, yy + rnd(-20, 20), cx + dir * w * rnd(0.3, 0.5), yy + rnd(-40, 40))
+          g.stroke()
+        }
+        const cg = g.createLinearGradient(cx - 14, 0, cx + 14, 0)
+        cg.addColorStop(0, 'rgba(250,246,234,0)'); cg.addColorStop(0.5, 'rgba(250,246,234,0.9)'); cg.addColorStop(1, 'rgba(250,246,234,0)')
+        g.fillStyle = cg; g.fillRect(cx - 14, top, 28, bot - top)
+        ;[[-0.12, 0.12], [0.1, 0.16], [-0.06, 0.0], [0.13, -0.02], [-0.12, -0.12], [0.07, -0.16], [0.02, 0.22], [-0.02, -0.23], [0.15, 0.06]].forEach(([sx, sy]) => {
+          const x = X(sx), y = Y(sy)
+          g.save(); g.translate(x, y); g.rotate(sx > 0 ? 0.35 : -0.35)
+          g.fillStyle = 'rgba(226,214,180,0.9)'; g.beginPath(); g.ellipse(0, 0, 21, 13, 0, 0, Math.PI * 2); g.fill()
+          g.fillStyle = '#17120d'; g.beginPath(); g.ellipse(0, 0, 16, 9, 0, 0, Math.PI * 2); g.fill()
+          g.fillStyle = 'rgba(255,255,255,0.35)'; g.beginPath(); g.ellipse(-4, -3, 6, 2.5, -0.3, 0, Math.PI * 2); g.fill()
+          g.restore()
+        })
+        const outline = (scale) => {
+          g.beginPath()
+          sourProfile.forEach((p, i) => { const x = X(p.x * scale), y = Y(p.y * (scale > 0.99 ? 1 : 0.97)); if (i === 0) g.moveTo(x, y); else g.lineTo(x, y) })
+          for (let i = SN - 2; i >= 1; i--) g.lineTo(X(-sourProfile[i].x * scale), Y(sourProfile[i].y * (scale > 0.99 ? 1 : 0.97)))
+          g.closePath()
+        }
+        outline(0.93); g.strokeStyle = 'rgba(232,234,198,0.9)'; g.lineWidth = 8; g.stroke()
+        outline(1); g.strokeStyle = '#5c8834'; g.lineWidth = 26; g.stroke()
+      })
+
+      /* glossy soursop leaf with midrib and veins */
+      const leafTex = canvasTex(128, 256, (g, w, h) => {
+        const gr = g.createLinearGradient(0, 0, w, 0)
+        gr.addColorStop(0, '#2b5520'); gr.addColorStop(0.5, '#3a6b2a'); gr.addColorStop(1, '#2b5520')
+        g.fillStyle = gr; g.fillRect(0, 0, w, h)
+        g.strokeStyle = 'rgba(140,180,95,0.75)'; g.lineWidth = 3
+        g.beginPath(); g.moveTo(w / 2, h); g.lineTo(w / 2, 0); g.stroke()
+        g.strokeStyle = 'rgba(120,165,80,0.4)'; g.lineWidth = 1.5
+        for (let y = 22; y < h - 10; y += 18) {
+          g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w * 0.75, y - 8, w, y - 22); g.stroke()
+          g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w * 0.25, y - 8, 0, y - 22); g.stroke()
+        }
+      })
+
       const flowTex = (base, streak) => {
         const tx = canvasTex(256, 64, (g, w, h) => {
           g.fillStyle = base; g.fillRect(0, 0, w, h)
@@ -344,20 +385,21 @@ export default function Story() {
       const glassMat = new THREE.MeshPhysicalMaterial({
         color: 0xffffff, metalness: 0, roughness: 0.04, transmission: 1, thickness: 0.3, ior: 1.5,
         clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.05,
-        attenuationColor: new THREE.Color('#f5e3d8'), attenuationDistance: 3, side: THREE.DoubleSide,
+        attenuationColor: new THREE.Color('#f3ead8'), attenuationDistance: 3, side: THREE.DoubleSide,
       })
       const frosted = new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.42, transmission: 1, thickness: 0.4, ior: 1.5, envMapIntensity: 0.9, side: THREE.DoubleSide })
       const milkMat = new THREE.MeshPhysicalMaterial({ color: 0xfdfaf4, roughness: 0.28, clearcoat: 0.35, clearcoatRoughness: 0.2, envMapIntensity: 0.7, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
       const milkStreamMat = new THREE.MeshPhysicalMaterial({ map: flowTex('#fbf7f0', '#ffffff'), roughness: 0.25, clearcoat: 0.4, envMapIntensity: 0.7 })
-      const ribbonMat = new THREE.MeshPhysicalMaterial({ map: flowTex('#f0c2b2', '#f9ddd2'), roughness: 0.28, clearcoat: 0.45, envMapIntensity: 0.75 })
-      const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xf6e3d8, roughness: 0.6, sheen: 0.3, sheenColor: new THREE.Color('#ffffff') })
+      const ribbonMat = new THREE.MeshPhysicalMaterial({ map: flowTex('#ece2c6', '#f8f3e3'), roughness: 0.28, clearcoat: 0.45, envMapIntensity: 0.75 })
+      const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xf4ecda, roughness: 0.6, sheen: 0.3, sheenColor: new THREE.Color('#ffffff') })
       const silicone = new THREE.MeshPhysicalMaterial({ color: 0xa8b79a, roughness: 0.55, sheen: 0.5, sheenColor: new THREE.Color('#e9f0e1'), envMapIntensity: 0.6 })
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x3f7d3c, roughness: 0.55, side: THREE.DoubleSide })
-      const mintMat = new THREE.MeshStandardMaterial({ color: 0x5d9a49, roughness: 0.5, side: THREE.DoubleSide })
-      const strawMat = new THREE.MeshPhysicalMaterial({ map: berryMap, bumpMap: berryBump, bumpScale: 0.9, roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.25 })
-      const orangeMat = new THREE.MeshPhysicalMaterial({ color: 0xf5871f, roughness: 0.55, bumpMap: peelBump, bumpScale: 0.6, clearcoat: 0.3, clearcoatRoughness: 0.35 })
-      const blueMat = new THREE.MeshPhysicalMaterial({ color: 0x3b3e6e, roughness: 0.6, sheen: 1, sheenRoughness: 0.6, sheenColor: new THREE.Color('#aab4de') })
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x2a2b4a, roughness: 0.7 })
+      const skinMat = new THREE.MeshPhysicalMaterial({ map: skinTex, bumpMap: skinBump, bumpScale: 0.8, roughness: 0.62, clearcoat: 0.15, clearcoatRoughness: 0.5, side: THREE.DoubleSide })
+      const spineMat = new THREE.MeshStandardMaterial({ color: 0xb4c06a, roughness: 0.55 })
+      const faceMat = new THREE.MeshPhysicalMaterial({ map: faceTex, roughness: 0.45, clearcoat: 0.4, clearcoatRoughness: 0.3, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
+      const fleshMat = new THREE.MeshPhysicalMaterial({ color: 0xf2ead5, roughness: 0.5, clearcoat: 0.3, clearcoatRoughness: 0.35, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color('#ffffff') })
+      const seedMat = new THREE.MeshPhysicalMaterial({ color: 0x15110d, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1 })
+      const leafMat = new THREE.MeshPhysicalMaterial({ map: leafTex, roughness: 0.38, clearcoat: 0.7, clearcoatRoughness: 0.2, side: THREE.DoubleSide })
+      const stemMat = new THREE.MeshStandardMaterial({ color: 0x6b5434, roughness: 0.8 })
 
       const TOP = 0.35 // pedestal surface
 
@@ -398,7 +440,7 @@ export default function Story() {
       const FR_N = 12, IMP_N = 6
       const liqU = {
         uTime: { value: 0 }, uStir: { value: 0 }, uMix: { value: 0 },
-        uMilk: { value: new THREE.Color('#fbf6ee') }, uBlend: { value: new THREE.Color('#f1c4b5') },
+        uMilk: { value: new THREE.Color('#fbf6ee') }, uBlend: { value: new THREE.Color('#efe6cd') },
         uLight: { value: new THREE.Vector3(3.2, 7.5, 4.6).normalize() },
         uImp: { value: Array.from({ length: IMP_N }, () => new THREE.Vector4(0, 0, -99, 0)) },
         uFr: { value: Array.from({ length: FR_N }, () => new THREE.Vector4(0, 0, 0.1, 0)) },
@@ -409,79 +451,167 @@ export default function Story() {
       liquid.visible = false
       bowl.add(liquid)
 
-      /* ---------- fruit ---------- */
-      const strawGeo = new THREE.LatheGeometry(v2([[0, 0], [0.035, 0.02], [0.075, 0.06], [0.11, 0.12], [0.134, 0.19], [0.142, 0.25], [0.13, 0.3], [0.095, 0.335], [0.05, 0.35], [0, 0.355]].map(([x, y]) => [x, y - 0.18])), 40)
-      const calyxGeo = (() => {
-        const s = new THREE.Shape(), n = 7
-        for (let i = 0; i <= n * 2; i++) {
-          const a = (i / (n * 2)) * Math.PI * 2, rr = i % 2 ? 0.035 : 0.13
-          if (i === 0) s.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); else s.lineTo(Math.cos(a) * rr, Math.sin(a) * rr)
-        }
-        const g = new THREE.ShapeGeometry(s)
+      /* ---------- soursop models ---------- */
+      const noiseK = (ph, y, half) => {
+        const n = 0.035 * Math.sin(ph * 3 + y * 7) + 0.02 * Math.sin(ph * 7 - y * 11)
+        return 1 + n * (half ? Math.abs(Math.sin(ph)) : 1) // halves keep a clean cut edge
+      }
+      const shellGeo = (segs, phiLen, half) => {
+        const g = new THREE.LatheGeometry(sourProfile, segs, 0, phiLen)
         const pos = g.attributes.position
-        for (let i = 0; i < pos.count; i++) { const d = Math.hypot(pos.getX(i), pos.getY(i)); pos.setZ(i, -1.6 * d * d) }
-        g.computeVertexNormals(); g.rotateX(-Math.PI / 2)
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i)
+          const k = noiseK(Math.atan2(x, z), y, half)
+          pos.setX(i, x * k); pos.setZ(i, z * k)
+        }
+        g.computeVertexNormals()
+        return g
+      }
+      const skinFull = shellGeo(64, Math.PI * 2, false)
+      const skinHalf = shellGeo(40, Math.PI, true)
+      const faceGeo = (() => {
+        const sh = new THREE.Shape()
+        sourProfile.forEach((pt, i) => { if (i === 0) sh.moveTo(pt.x, pt.y); else sh.lineTo(pt.x, pt.y) })
+        for (let i = SN - 2; i >= 1; i--) sh.lineTo(-sourProfile[i].x, sourProfile[i].y)
+        const g = new THREE.ShapeGeometry(sh)
+        const pos = g.attributes.position, uv = g.attributes.uv
+        for (let i = 0; i < uv.count; i++) uv.setXY(i, (pos.getX(i) + 0.25) / 0.5, (pos.getY(i) + 0.32) / 0.64)
+        g.rotateY(-Math.PI / 2) // cut face sits in the plane the half-shell opens onto
         return g
       })()
-      const leafGeo = (() => {
-        const s = new THREE.Shape()
-        s.moveTo(0, -0.16); s.quadraticCurveTo(0.11, -0.06, 0, 0.16); s.quadraticCurveTo(-0.11, -0.06, 0, -0.16)
-        const g = new THREE.ShapeGeometry(s, 18)
+      const spineGeo = (() => {
+        const g = new THREE.ConeGeometry(0.013, 0.05, 6, 3)
+        g.translate(0, 0.025, 0)
         const pos = g.attributes.position
-        for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, Math.abs(x) * 0.55 - 0.18 * y * y) }
+        for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); pos.setZ(i, pos.getZ(i) - (0.35 * y * y) / 0.05) }
         g.computeVertexNormals()
         return g
       })()
-      const stemGeo = new THREE.CylinderGeometry(0.008, 0.01, 0.06, 6)
-      const orangeGeo = new THREE.SphereGeometry(0.24, 48, 32)
-      const nubGeo = new THREE.CylinderGeometry(0.022, 0.026, 0.02, 10)
-      const sliceGeo = new THREE.CylinderGeometry(0.22, 0.22, 0.055, 64)
-      const sliceMats = [
-        new THREE.MeshPhysicalMaterial({ color: 0xee7d1f, roughness: 0.5, clearcoat: 0.3 }),
-        new THREE.MeshPhysicalMaterial({ map: sliceTex, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
-        new THREE.MeshPhysicalMaterial({ map: sliceTex, roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.15 }),
-      ]
-      const blueGeo = new THREE.SphereGeometry(0.07, 28, 20)
-      const crownGeo = new THREE.TorusGeometry(0.022, 0.008, 6, 14)
-      const shadowy = (o) => { o.traverse((c) => { if (c.isMesh) c.castShadow = true }); return o }
+      const UP = new THREE.Vector3(0, 1, 0), tP = new THREE.Vector3(), tN = new THREE.Vector3(), tS = new THREE.Vector3(), tQ = new THREE.Quaternion()
+      const addSpines = (group, half) => {
+        const cols = half ? 11 : SKIN_COLS
+        const mats = []
+        for (let j = 2; j < SN - 2; j++) {
+          const a = sourProfile[j - 1], b = sourProfile[j + 1], c = sourProfile[j]
+          let nr = b.y - a.y, ny = -(b.x - a.x)
+          const l = Math.hypot(nr, ny) || 1
+          nr /= l; ny /= l
+          const off = (j % 2) * 0.5
+          for (let i = 0; i < cols; i++) {
+            const f = (i + off) / cols
+            if (half && (f < 0.06 || f > 0.94)) continue
+            const ph = f * (half ? Math.PI : Math.PI * 2)
+            const k = noiseK(ph, c.y, half)
+            const sx = Math.sin(ph), sz = Math.cos(ph)
+            tP.set(c.x * k * sx, c.y, c.x * k * sz)
+            tN.set(nr * sx, ny - 0.4, nr * sz).normalize() // soft spines droop toward the tip
+            tQ.setFromUnitVectors(UP, tN)
+            const sc = 0.75 + Math.random() * 0.55
+            tS.set(sc, sc * (0.8 + Math.random() * 0.5), sc)
+            mats.push(new THREE.Matrix4().compose(tP, tQ, tS))
+          }
+        }
+        const im = new THREE.InstancedMesh(spineGeo, spineMat, mats.length)
+        mats.forEach((m, i) => im.setMatrixAt(i, m))
+        im.castShadow = true
+        im.frustumCulled = false
+        group.add(im)
+      }
+      const chunkGeo = (() => {
+        let g = new THREE.IcosahedronGeometry(0.085, 3)
+        g.deleteAttribute('normal'); g.deleteAttribute('uv')
+        g = mergeVertices(g)
+        const pos = g.attributes.position, v = new THREE.Vector3()
+        for (let i = 0; i < pos.count; i++) {
+          v.fromBufferAttribute(pos, i)
+          const k = 1 + 0.16 * Math.sin(v.x * 40 + v.y * 23) * Math.cos(v.z * 31) + 0.08 * Math.sin(v.y * 70)
+          v.multiplyScalar(k); v.y *= 0.82
+          pos.setXYZ(i, v.x, v.y, v.z)
+        }
+        g.computeVertexNormals()
+        return g
+      })()
+      const seedGeo = new THREE.SphereGeometry(0.026, 16, 10)
+      const leafGeo = (() => {
+        const g = new THREE.PlaneGeometry(0.2, 0.42, 8, 20)
+        const pos = g.attributes.position
+        for (let i = 0; i < pos.count; i++) {
+          const x = pos.getX(i), y = pos.getY(i)
+          const v = (y + 0.21) / 0.42
+          const w = Math.pow(Math.sin(Math.PI * Math.pow(v, 0.9)), 0.85) * (1 - 0.2 * v)
+          const nx = (x / 0.1) * 0.095 * w
+          pos.setXYZ(i, nx, y, Math.abs(nx) * 0.45 - 0.2 * y * y)
+        }
+        g.computeVertexNormals()
+        return g
+      })()
+      const stemGeo = new THREE.CylinderGeometry(0.018, 0.024, 0.08, 8)
+      const petioleGeo = new THREE.CylinderGeometry(0.006, 0.008, 0.05, 6)
 
       const MAKE = {
-        straw: () => { const g = new THREE.Group(); const c = new THREE.Mesh(calyxGeo, leafMat); c.position.y = 0.168; const s = new THREE.Mesh(stemGeo, leafMat); s.position.y = 0.2; g.add(new THREE.Mesh(strawGeo, strawMat), c, s); return shadowy(g) },
-        orange: () => { const g = new THREE.Group(); const m = new THREE.Mesh(orangeGeo, orangeMat); m.scale.y = 0.93; const nub = new THREE.Mesh(nubGeo, leafMat); nub.position.y = 0.222; const lf = new THREE.Mesh(leafGeo, mintMat); lf.scale.setScalar(0.45); lf.position.set(0.04, 0.235, 0); lf.rotation.set(-1.2, 0, -0.5); g.add(m, nub, lf); return shadowy(g) },
-        slice: () => shadowy(new THREE.Mesh(sliceGeo, sliceMats)),
-        blue: () => { const g = new THREE.Group(); const cr = new THREE.Mesh(crownGeo, darkMat); cr.rotation.x = Math.PI / 2; cr.position.y = 0.064; g.add(new THREE.Mesh(blueGeo, blueMat), cr); return shadowy(g) },
-        leaf: () => shadowy(new THREE.Mesh(leafGeo, mintMat)),
+        whole: () => {
+          const g = new THREE.Group()
+          const m = new THREE.Mesh(skinFull, skinMat); m.castShadow = true
+          const st = new THREE.Mesh(stemGeo, stemMat); st.position.y = 0.345; st.castShadow = true
+          g.add(m, st)
+          addSpines(g, false)
+          return g
+        },
+        half: () => {
+          const g = new THREE.Group()
+          const m = new THREE.Mesh(skinHalf, skinMat); m.castShadow = true
+          const f = new THREE.Mesh(faceGeo, faceMat); f.castShadow = true
+          g.add(m, f)
+          addSpines(g, true)
+          return g
+        },
+        chunk: () => {
+          const g = new THREE.Group()
+          const m = new THREE.Mesh(chunkGeo, fleshMat); m.castShadow = true
+          const s = new THREE.Mesh(seedGeo, seedMat)
+          s.scale.set(1, 0.55, 0.7); s.position.set(0.05, 0.035, 0.04); s.rotation.set(0.4, 0.7, 0.2)
+          g.add(m, s)
+          return g
+        },
+        leaf: () => {
+          const g = new THREE.Group()
+          const m = new THREE.Mesh(leafGeo, leafMat); m.castShadow = true
+          const pt = new THREE.Mesh(petioleGeo, stemMat); pt.position.y = -0.225
+          g.add(m, pt)
+          return g
+        },
       }
       const KIND = {
-        straw: { size: 0.2, sink: 0.45, scale: 1.3, pig: '#e24a60', amt: 1 },
-        orange: { size: 0.24, sink: 0.6, scale: 1, pig: '#f3963b', amt: 0.9 },
-        slice: { size: 0.22, sink: 0.25, scale: 1, pig: '#f7a43d', amt: 0.85 },
-        blue: { size: 0.07, sink: 0.4, scale: 1, pig: '#7a4f8f', amt: 0.85 },
-        leaf: { size: 0.16, sink: 0.05, scale: 1, pig: null, amt: 0 },
+        whole: { size: 0.25, scale: 1 },
+        half: { size: 0.22, sink: 0.35, scale: 0.9, pig: '#dfe0b4', amt: 1 },
+        chunk: { size: 0.09, sink: 0.4, scale: 1, pig: '#eae0c0', amt: 0.95 },
+        leaf: { size: 0.1, scale: 1, flutter: true },
       }
+      // [kind, hover position, bowl landing (x,z offset) OR resting spot on the pedestal]
       const LAYOUT = [
-        ['straw', [-1.15, 2.1, 0.5], [-0.3, 0.22]],
-        ['orange', [-0.6, 2.7, -0.4], [0.28, -0.18]],
-        ['straw', [0.05, 2.95, 0.3], [-0.08, 0.46]],
-        ['slice', [0.55, 2.35, 0.45], [0.2, 0.28]],
-        ['blue', [-1.3, 1.7, -0.15], [-0.44, -0.28]],
-        ['blue', [-1.0, 1.5, 0.25], [-0.52, -0.06]],
-        ['leaf', [0.3, 3.1, -0.25], [0.02, -0.46]],
-        ['straw', [-1.25, 2.65, 0.05], [0.46, 0.04]],
-        ['blue', [-0.3, 3.2, 0.12], [0.36, 0.3]],
-        ['leaf', [-0.85, 3.1, 0.45], [-0.24, -0.5]],
-        ['blue', [0.5, 1.9, -0.2], [-0.02, -0.12]],
+        ['whole', [-0.95, 2.35, 0.15], { pos: [0.45, TOP + 0.26, 1.05], rot: [0, 0.6, Math.PI / 2] }],
+        ['half', [-0.2, 2.85, 0.35], [-0.2, 0.25]],
+        ['chunk', [-1.35, 1.85, 0.3], [0.3, -0.15]],
+        ['chunk', [0.45, 2.3, 0.4], [-0.45, -0.2]],
+        ['half', [-1.25, 2.85, -0.3], [0.25, 0.35]],
+        ['chunk', [0.2, 3.1, -0.25], [0.05, -0.42]],
+        ['leaf', [-1.6, 2.4, -0.1], { pos: [0.18, TOP + 0.02, 1.28], rot: [-Math.PI / 2, 0, 0.9] }],
+        ['chunk', [-0.55, 3.25, 0.05], [-0.5, 0.18]],
+        ['leaf', [0.55, 2.75, -0.1], { pos: [0.8, TOP + 0.02, 1.34], rot: [-Math.PI / 2, 0, -0.55] }],
+        ['chunk', [-0.9, 1.6, -0.35], [0.48, 0.05]],
       ]
       const layout = NARROW ? LAYOUT.slice(0, 8) : LAYOUT
-      const fruits = layout.map(([type, hero, land], i) => {
+      const fruits = layout.map(([type, hero, dest], i) => {
         const kind = KIND[type]
         const obj = MAKE[type]()
+        const onPedestal = !Array.isArray(dest)
         const d = {
           ...kind,
           hero: new THREE.Vector3(...hero),
           wait: new THREE.Vector3(hero[0] * 0.55 - 0.75, hero[1] + 0.25, hero[2] - 0.3),
-          lx: land[0], lz: land[1],
-          a0: Math.atan2(land[1], land[0]), r0: Math.hypot(land[0], land[1]),
+          rest: onPedestal ? { pos: new THREE.Vector3(...dest.pos), rot: dest.rot } : null,
+          lx: onPedestal ? 0 : dest[0], lz: onPedestal ? 0 : dest[1],
+          a0: onPedestal ? 0 : Math.atan2(dest[1], dest[0]), r0: onPedestal ? 0 : Math.hypot(dest[0], dest[1]),
           t0: 0.315 + (i / layout.length) * 0.115,
           rx: rnd(-0.6, 0.6), ry: rnd(0, Math.PI * 2), rz: rnd(-0.6, 0.6), spin: rnd(2, 4) * (Math.random() < 0.5 ? -1 : 1),
           landed: false,
@@ -489,6 +619,7 @@ export default function Story() {
         d.t1 = d.t0 + 0.042
         if (kind.pig) liqU.uFrCol.value[i].set(kind.pig)
         obj.userData = d
+        obj.scale.setScalar(kind.scale)
         scene.add(obj)
         return obj
       })
@@ -560,8 +691,8 @@ export default function Story() {
       product.position.set(1.15, TOP, 0.1)
       scene.add(product)
       const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP)
-      const prodLiqMat = new THREE.MeshPhysicalMaterial({ color: 0xf1c3b4, roughness: 0.35, clearcoat: 0.3, side: THREE.DoubleSide, clippingPlanes: [clipPlane], clipShadows: true })
-      const prodTopMat = new THREE.MeshPhysicalMaterial({ color: 0xf3cabc, roughness: 0.25, clearcoat: 0.5 })
+      const prodLiqMat = new THREE.MeshPhysicalMaterial({ color: 0xeee5cc, roughness: 0.35, clearcoat: 0.3, side: THREE.DoubleSide, clippingPlanes: [clipPlane], clipShadows: true })
+      const prodTopMat = new THREE.MeshPhysicalMaterial({ color: 0xf1e9d3, roughness: 0.25, clearcoat: 0.5 })
       product.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.36, 0], [0.385, 0.022], [0.392, 0.06], [0.392, 0.86], [0.383, 0.925], [0.34, 0.99], [0.22, 1.05], [0.158, 1.085], [0.152, 1.18], [0.122, 1.18], [0.122, 1.06]]), 96), glassMat.clone()))
       const prodLiquid = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0.03], [0.358, 0.03], [0.364, 0.06], [0.364, 0.84], [0.35, 0.9], [0.3, 0.955], [0, 0.955]]), 64), prodLiqMat)
       prodLiquid.castShadow = true
@@ -588,10 +719,10 @@ export default function Story() {
         g.strokeStyle = 'rgba(29,36,32,.22)'; g.lineWidth = 1; g.strokeRect(48, 48, w - 96, h - 96)
         g.fillStyle = '#1d2420'
         g.font = '700 24px Manrope, Arial, sans-serif'
-        spaced(g, 'FRUIT & MILK ELIXIR', w / 2, 150, 9)
+        spaced(g, 'SOURSOP & MILK ELIXIR', w / 2, 150, 8)
         g.font = '400 172px "Instrument Serif", Georgia, serif'
         g.textAlign = 'center'; g.fillText('Zamora', w / 2, 330)
-        g.fillStyle = '#a93f63'; g.fillRect(w / 2 - 28, 362, 56, 2)
+        g.fillStyle = '#6f8466'; g.fillRect(w / 2 - 28, 362, 56, 2)
         g.fillStyle = 'rgba(29,36,32,.75)'; g.font = '600 22px Manrope, Arial, sans-serif'
         spaced(g, 'NATURAL SKIN CARE', w / 2, 420, 7)
       }
@@ -771,7 +902,7 @@ export default function Story() {
           if (Math.random() < dt * 30) spawn(bowl.position.x + 0.1, surfY + 0.01, 0, 2, 0.9, 0.018)
         }
 
-        /* fruit: hover, drop with a splash, float, then swirl and dissolve */
+        /* soursop: hover, then halves + pieces drop into the milk; whole fruit + leaves settle on the pedestal */
         const swirlK = easeIO(span(p, 0.5, 0.64))
         const dis = smooth(0.525, 0.62, p)
         const waitK = smooth(0.06, 0.14, p)
@@ -780,6 +911,21 @@ export default function Story() {
           const idle = Math.sin(t * 0.9 + i * 1.7) * 0.05 * amb
           const sx = lerp(d.hero.x, d.wait.x, waitK), sy = lerp(d.hero.y, d.wait.y, waitK) + idle, sz = lerp(d.hero.z, d.wait.z, waitK)
           const fall = span(p, d.t0, d.t1)
+          const flutter = d.flutter ? Math.sin(t * 1.6 + i) * 0.35 * amb : 0
+          const fr = liqU.uFr.value[i]
+
+          if (d.rest) {
+            const k = easeIO(fall)
+            f.position.set(lerp(sx, d.rest.pos.x, easeOut(fall)), lerp(sy, d.rest.pos.y, fall * fall), lerp(sz, d.rest.pos.z, easeOut(fall)))
+            f.rotation.set(
+              lerp(d.rx + flutter, d.rest.rot[0], k),
+              lerp(d.ry + t * 0.25 * amb * (1 - k), d.rest.rot[1], k),
+              lerp(d.rz, d.rest.rot[2], k),
+            )
+            fr.w = 0
+            return
+          }
+
           const ang = d.a0 + swirlK * Math.PI * 3.2
           const rr = d.r0 * (1 - 0.6 * swirlK)
           const lx = Math.cos(ang) * rr, lz = Math.sin(ang) * rr
@@ -789,7 +935,7 @@ export default function Story() {
             const e = easeOut(fall)
             f.position.set(lerp(sx, bowl.position.x + d.lx, e), lerp(sy, floatY, fall * fall), lerp(sz, d.lz, e))
           } else f.position.set(bowl.position.x + lx, floatY, lz)
-          f.rotation.set(d.rx + fall * d.spin, d.ry + t * 0.25 * amb + swirlK * 2.5, d.rz)
+          f.rotation.set(d.rx + fall * d.spin + flutter, d.ry + t * 0.25 * amb + swirlK * 2.5, d.rz)
           const sc = d.scale * (1 - dis)
           f.visible = sc > 0.004
           f.scale.setScalar(Math.max(sc, 0.0001))
@@ -801,7 +947,6 @@ export default function Story() {
           }
           d.landed = landed
 
-          const fr = liqU.uFr.value[i]
           if (d.pig) {
             const grow = span(p, d.t1, d.t1 + 0.07)
             fr.set(lx / R, -lz / R, 0.08 + 0.12 * grow + 0.32 * swirlK, fall >= 1 ? grow * d.amt : 0)
@@ -921,15 +1066,15 @@ export default function Story() {
       const dock = stage.querySelector('.story-play')
       const rootStyle = document.documentElement.style
       let auto = false, autoY = 0
-      const setAuto = (on) => {
-        auto = on
-        rootStyle.scrollBehavior = on ? 'auto' : '' // CSS smooth-scrolling would fight the per-frame steps
+      const setAuto = (onState) => {
+        auto = onState
+        rootStyle.scrollBehavior = onState ? 'auto' : '' // CSS smooth-scrolling would fight the per-frame steps
         autoY = window.scrollY
         if (dock) {
-          dock.classList.toggle('on', on)
-          dock.setAttribute('aria-pressed', String(on))
+          dock.classList.toggle('on', onState)
+          dock.setAttribute('aria-pressed', String(onState))
           const lbl = dock.querySelector('.lbl')
-          if (lbl) lbl.textContent = on ? 'Pause' : 'Auto-play'
+          if (lbl) lbl.textContent = onState ? 'Pause' : 'Auto-play'
         }
       }
       const onPlay = () => {

@@ -14,7 +14,7 @@ export default function Ingredients() {
             <h2 className="sec-title">Six things your skin will notice.</h2>
           </Reveal>
           <Reveal as="p" className="lede" delay={80}>
-            Every drop carries antioxidants, minerals, amino acids and vitamins A, B1, C, D and E,
+            Zamora milk and ripe soursop, together. Every drop carries antioxidants, minerals, amino acids and vitamins A, B1, C, D and E,
             with omega 3 &amp; 6. Nutrients close to your skin&rsquo;s own, so they absorb and get to work.
           </Reveal>
         </div>
