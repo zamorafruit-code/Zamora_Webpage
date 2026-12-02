@@ -588,20 +588,32 @@ export default function Story() {
         chunk: { size: 0.09, scale: 1, pig: '#eae0c0', amt: 0.95, floatOff: -0.035, dep: 0.11, ext: 0.1 },
         leaf: { size: 0.1, scale: 1, flutter: true },
       }
-      // [kind, hover position, bowl landing (x,z offset) OR resting spot on the pedestal]
-      const LAYOUT = [
-        ['whole', [-0.95, 2.35, 0.15], { pos: [0.45, TOP + 0.26, 1.05], rot: [0, 0.6, Math.PI / 2] }],
-        ['half', [-0.2, 2.85, 0.35], [-0.2, 0.22]],
-        ['chunk', [-1.35, 1.85, 0.3], [0.3, -0.15]],
-        ['chunk', [0.45, 2.3, 0.4], [-0.38, -0.16]],
-        ['half', [-1.25, 2.85, -0.3], [0.22, 0.26]],
-        ['chunk', [0.2, 3.1, -0.25], [0.04, -0.36]],
-        ['leaf', [-1.6, 2.4, -0.1], { pos: [0.18, TOP + 0.02, 1.28], rot: [-Math.PI / 2, 0, 0.9] }],
-        ['chunk', [-0.55, 3.25, 0.05], [-0.4, 0.14]],
-        ['leaf', [0.55, 2.75, -0.1], { pos: [0.8, TOP + 0.02, 1.34], rot: [-Math.PI / 2, 0, -0.55] }],
-        ['chunk', [-0.9, 1.6, -0.35], [0.4, 0.04]],
-      ]
-      const layout = NARROW ? LAYOUT.slice(0, 8) : LAYOUT
+      // Everything that falls goes INTO the bowl and stays there: 3 cut halves + 9 pieces of flesh.
+      // Hover cloud and landing spots use the golden angle for an even, natural spread.
+      const BOWL_KINDS = NARROW
+        ? ['half', 'chunk', 'chunk', 'half', 'chunk', 'chunk', 'half', 'chunk', 'chunk']
+        : ['half', 'chunk', 'chunk', 'chunk', 'half', 'chunk', 'chunk', 'chunk', 'half', 'chunk', 'chunk', 'chunk']
+      const layout = BOWL_KINDS.map((type, k) => {
+        const n = BOWL_KINDS.length
+        const ga = k * 2.39996
+        const hr = 0.3 + 0.65 * Math.sqrt((k + 0.5) / n)
+        const hero = [-0.35 + Math.cos(ga) * hr, 1.75 + ((k * 7) % 5) * 0.3, Math.sin(ga) * hr * 0.7]
+        const lr = 0.46 * Math.sqrt((k + 0.5) / n)
+        return [type, hero, [Math.cos(ga + 1.1) * lr, Math.sin(ga + 1.1) * lr]]
+      })
+
+      // Still-life by the bottle (never moves): a whole soursop, a cut half and two leaves.
+      {
+        const whole = MAKE.whole()
+        whole.position.set(1.85, TOP + 0.26, -0.6); whole.rotation.set(0, 0.35, Math.PI / 2)
+        const half = MAKE.half()
+        half.scale.setScalar(0.85); half.position.set(2.25, TOP + 0.23, -0.02); half.rotation.set(0, -0.5, -Math.PI / 2)
+        const leafA = MAKE.leaf()
+        leafA.position.set(1.66, TOP + 0.02, -0.8); leafA.rotation.set(-Math.PI / 2, 0, 1.1)
+        const leafB = MAKE.leaf()
+        leafB.position.set(2.42, TOP + 0.02, -0.32); leafB.rotation.set(-Math.PI / 2, 0, -0.4)
+        scene.add(whole, half, leafA, leafB)
+      }
       const fruits = layout.map(([type, hero, dest], i) => {
         const kind = KIND[type]
         const obj = MAKE[type]()
@@ -609,7 +621,8 @@ export default function Story() {
         const d = {
           ...kind,
           hero: new THREE.Vector3(...hero),
-          wait: new THREE.Vector3(hero[0] * 0.55 - 0.75, hero[1] + 0.25, hero[2] - 0.3),
+          // while milk pours, the cloud drifts left so nothing crosses the stream or the bottle
+          wait: new THREE.Vector3(hero[0] * 0.5 - 1.05, hero[1] + 0.3, hero[2] * 0.6 - 0.25),
           rest: onPedestal ? { pos: new THREE.Vector3(...dest.pos), rot: dest.rot } : null,
           lx: onPedestal ? 0 : dest[0], lz: onPedestal ? 0 : dest[1],
           a0: onPedestal ? 0 : Math.atan2(dest[1], dest[0]), r0: onPedestal ? 0 : Math.hypot(dest[0], dest[1]),
