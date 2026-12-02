@@ -1,5 +1,5 @@
 /* Zamora — light, natural skincare theme.
-   Layout: two back-to-back sticky, scroll-scrubbed product stories (Donkey Milk, Soursop),
+   Layout: two back-to-back sticky, scroll-scrubbed product stories (Zamora Milk, Zamora Cream),
    then editorial sections on ivory, ending in a deep-ink contact band.
    Motion tokens match src/three/motion.js so the 3D and the UI share one easing system. */
 :root {
@@ -115,7 +115,7 @@ p { margin: 0; }
     radial-gradient(40% 44% at 8% 96%, rgba(232, 214, 204, 0.3), rgba(232, 214, 204, 0) 70%),
     linear-gradient(180deg, #F6F3EE 0%, var(--ivory) 100%);
 }
-.story-soursop .story-bg {
+.story-cream .story-bg {
   background:
     radial-gradient(58% 62% at 66% 60%, #FBF6E9 0%, rgba(251, 246, 233, 0) 72%),
     radial-gradient(40% 44% at 88% 16%, rgba(126, 160, 92, 0.16), rgba(126, 160, 92, 0) 70%),
@@ -140,7 +140,7 @@ p { margin: 0; }
 .story-title { font-family: var(--serif); line-height: 0.96; letter-spacing: -0.02em; text-wrap: balance; font-size: clamp(44px, 5.4vw, 84px); }
 .story-title.is-hero { font-size: clamp(56px, 7vw, 108px); }
 .story-title em { font-style: italic; color: var(--berry); }
-.story-soursop .story-title em { color: var(--sage-ink); }
+.story-cream .story-title em { color: var(--sage-ink); }
 .story-body { margin-top: 22px; font-size: 17.5px; line-height: 1.65; color: var(--ink-2); max-width: 38ch; }
 .story-cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; pointer-events: auto; }
 
@@ -163,7 +163,7 @@ p { margin: 0; }
 .story-steps li.done { color: var(--ink-2); }
 .story-steps li.on { color: var(--ink); }
 .story-steps li.on i { background: var(--berry); opacity: 1; transform: scale(1.35); }
-.story-soursop .story-steps li.on i { background: var(--sage-ink); }
+.story-cream .story-steps li.on i { background: var(--sage-ink); }
 
 .story-bar { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 2px; background: var(--line); }
 .story-bar span { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); }
@@ -320,3 +320,43 @@ p { margin: 0; }
 .contact-card .v a { color: inherit; text-decoration: underline; text-decoration-color: rgba(255, 253, 249, 0.35); text-underline-offset: 4px; }
 @media (hover: hover) and (pointer: fine) { .contact-card .v a:hover { text-decoration-color: var(--milk); } }
 
+
+/* ---------- before / after ---------- */
+.ba { background: var(--sand); }
+.ba-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.ba-copy .lede { margin-top: 20px; }
+.ba-days { display: flex; gap: 8px; margin-top: 30px; flex-wrap: wrap; }
+.ba-days button {
+  appearance: none; border: 1px solid var(--line); background: var(--milk); color: var(--ink-2);
+  font: 600 13.5px var(--sans); padding: 10px 18px; border-radius: 999px; cursor: pointer;
+  transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out), border-color 200ms var(--ease-out), transform 160ms var(--ease-out);
+}
+.ba-days button:active { transform: scale(0.97); }
+.ba-days button.on { background: var(--berry); border-color: var(--berry); color: var(--milk); }
+.ba-note { margin-top: 16px; color: var(--ink-2); min-height: 1.6em; }
+.ba-replay { appearance: none; border: 0; background: none; padding: 0; margin-top: 14px; font: 600 14px var(--sans); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.ba-replay:disabled { opacity: 0.45; cursor: default; }
+.ba-figure { margin: 0; }
+.ba-frame { position: relative; aspect-ratio: 4 / 5; border-radius: var(--radius); overflow: hidden; background: #d9c3b3; box-shadow: 0 30px 60px -30px rgba(60, 40, 30, 0.45); touch-action: pan-y; }
+.ba-layer { position: absolute; inset: 0; }
+.ba-layer img, .ba-skin { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.ba-skin { mix-blend-mode: multiply; }
+.ba-fade { position: absolute; inset: 0; }
+.ba-after img { filter: brightness(calc(1 + 0.05 * var(--day))) saturate(calc(1 + 0.06 * var(--day))); }
+.ba-glow { position: absolute; inset: 0; mix-blend-mode: screen; opacity: calc(0.3 * var(--day)); background: radial-gradient(60% 45% at 58% 52%, rgba(255, 236, 220, 0.55), transparent 70%); pointer-events: none; }
+.ba-before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.ba-before img { filter: saturate(0.82) contrast(0.94) brightness(0.95) sepia(0.08); }
+.ba-handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: rgba(255, 253, 249, 0.92); pointer-events: none; }
+.ba-handle span { position: absolute; top: 50%; left: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: var(--milk); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22); }
+.ba-handle span::before, .ba-handle span::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -5px; border: 5px solid transparent; }
+.ba-handle span::before { left: 9px; border-right: 6px solid var(--ink); border-left: 0; }
+.ba-handle span::after { right: 9px; border-left: 6px solid var(--ink); border-right: 0; }
+.ba-tag { position: absolute; top: 16px; font: 700 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.62); color: var(--milk); backdrop-filter: blur(6px); pointer-events: none; }
+.ba-tag-before { left: 16px; }
+.ba-tag-after { right: 16px; }
+.ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
+.ba-range:focus-visible + .ba-handle, .ba-frame:has(.ba-range:focus-visible) .ba-handle span { outline: 2px solid var(--berry); outline-offset: 3px; }
+.ba-figure figcaption { margin-top: 14px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
+.ba-figure figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) { .ba-days button:not(.on):hover { border-color: var(--ink-3); color: var(--ink); } }
+@media (max-width: 980px) { .ba-grid { grid-template-columns: 1fr; } }

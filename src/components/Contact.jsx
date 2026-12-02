@@ -25,7 +25,7 @@ export default function Contact() {
           <div>
             <h2>Come in, or call to order.</h2>
             <p className="contact-lede">
-              Pick up Zamora Donkey Milk Lotion or Zamora Soursop at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
+              Pick up Zamora Milk or Zamora Cream at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
             </p>
             <div className="actions">
               <a className="btn btn-milk" href={`tel:+91${PHONE_RAW}`}>Call to order</a>

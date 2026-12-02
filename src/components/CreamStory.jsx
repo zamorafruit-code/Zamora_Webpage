@@ -4,13 +4,13 @@ import { buildSoursopScene } from '../three/soursopScene.js'
 const CHAPTERS = [
   {
     r: [0, 0.075], hero: true, play: true,
-    title: <>Zamora<br /><em>Soursop</em></>,
-    body: 'Ripe soursop, cut fresh and worked into a cream. Scroll to watch a jar come together.',
+    title: <>Zamora<br /><em>Cream</em></>,
+    body: 'Ripe fruit, cut fresh and worked into a cream. Scroll to watch a jar come together.',
   },
   {
     r: [0.09, 0.27],
     title: <>Picked <em>ripe.</em></>,
-    body: 'Under its soft green spines, soursop hides a cool, creamy white fruit, naturally rich in vitamin C.',
+    body: 'Under its soft green spines, the fruit hides a cool, creamy white flesh, naturally rich in vitamin C.',
   },
   {
     r: [0.29, 0.44],
@@ -29,7 +29,7 @@ const CHAPTERS = [
   },
   {
     r: [0.86, 1.01], cta: true,
-    title: <>Zamora<br /><em>Soursop.</em></>,
+    title: <>Zamora<br /><em>Cream.</em></>,
     body: 'A fruit cream for brighter, softer-looking skin.',
   },
 ]
@@ -42,12 +42,12 @@ const STEPS = [
   { label: 'Glow', r: [0.85, 1.01] },
 ]
 
-export default function SoursopStory() {
+export default function CreamStory() {
   return (
     <ProductStory
-      id="soursop"
-      label="How Zamora Soursop is made"
-      tone="soursop"
+      id="cream"
+      label="How Zamora Cream is made"
+      tone="cream"
       chapters={CHAPTERS}
       steps={STEPS}
       build={buildSoursopScene}

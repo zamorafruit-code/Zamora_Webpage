@@ -1,6 +1,7 @@
 import Header from './components/Header.jsx'
 import MilkStory from './components/MilkStory.jsx'
-import SoursopStory from './components/SoursopStory.jsx'
+import CreamStory from './components/CreamStory.jsx'
+import BeforeAfter from './components/BeforeAfter.jsx'
 import Range from './components/Range.jsx'
 import Ingredients from './components/Ingredients.jsx'
 import Ages from './components/Ages.jsx'
@@ -15,8 +16,9 @@ export default function App() {
       <main>
         {/* the two product stories sit back to back so auto-play flows from one into the next */}
         <MilkStory />
-        <SoursopStory />
+        <CreamStory />
         <Range />
+        <BeforeAfter />
         <Ingredients />
         <Ages />
         <Ritual />

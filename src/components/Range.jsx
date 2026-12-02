@@ -2,13 +2,13 @@
 const PRODUCTS = [
   {
     id: 'milk',
-    name: 'Zamora Donkey Milk Lotion',
-    line: 'A silky face lotion made from Zamora donkey milk, pumped onto a cotton pad.',
+    name: 'Zamora Milk',
+    line: 'A light face milk, applied with a cotton ball.',
     points: ['Lactoferrin to keep pores clear', 'Natural retinol for fine lines and dark circles', 'Omega 3 & 6 to hold in moisture'],
   },
   {
-    id: 'soursop',
-    name: 'Zamora Soursop',
+    id: 'cream',
+    name: 'Zamora Cream',
     line: 'A fruit cream made from ripe soursop, worked smooth.',
     points: ['Vitamin C for a brighter look', 'Antioxidants against everyday dullness', 'A soft cream that sinks in'],
   },
@@ -21,7 +21,7 @@ export default function Range() {
         <div className="sec-head">
           <h2 className="sec-title">Two elixirs. One daily ritual.</h2>
           <p className="lede">
-            Use them on their own or together: the milk lotion to cleanse and hydrate, the soursop cream to brighten.
+            Use them on their own or together: Zamora Milk to cleanse and hydrate, Zamora Cream to brighten.
           </p>
         </div>
         <div className="range-grid">
