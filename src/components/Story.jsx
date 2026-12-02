@@ -583,22 +583,23 @@ export default function Story() {
       }
       const KIND = {
         whole: { size: 0.25, scale: 1 },
-        half: { size: 0.22, sink: 0.35, scale: 0.9, pig: '#dfe0b4', amt: 1 },
-        chunk: { size: 0.09, sink: 0.4, scale: 1, pig: '#eae0c0', amt: 0.95 },
+        // floatOff: origin height vs. the milk surface; dep/ext: how far the piece reaches down / sideways
+        half: { size: 0.22, scale: 0.62, pig: '#dfe0b4', amt: 1, floatOff: 0.006, dep: 0.17, ext: 0.22, flat: true },
+        chunk: { size: 0.09, scale: 1, pig: '#eae0c0', amt: 0.95, floatOff: -0.035, dep: 0.11, ext: 0.1 },
         leaf: { size: 0.1, scale: 1, flutter: true },
       }
       // [kind, hover position, bowl landing (x,z offset) OR resting spot on the pedestal]
       const LAYOUT = [
         ['whole', [-0.95, 2.35, 0.15], { pos: [0.45, TOP + 0.26, 1.05], rot: [0, 0.6, Math.PI / 2] }],
-        ['half', [-0.2, 2.85, 0.35], [-0.2, 0.25]],
+        ['half', [-0.2, 2.85, 0.35], [-0.2, 0.22]],
         ['chunk', [-1.35, 1.85, 0.3], [0.3, -0.15]],
-        ['chunk', [0.45, 2.3, 0.4], [-0.45, -0.2]],
-        ['half', [-1.25, 2.85, -0.3], [0.25, 0.35]],
-        ['chunk', [0.2, 3.1, -0.25], [0.05, -0.42]],
+        ['chunk', [0.45, 2.3, 0.4], [-0.38, -0.16]],
+        ['half', [-1.25, 2.85, -0.3], [0.22, 0.26]],
+        ['chunk', [0.2, 3.1, -0.25], [0.04, -0.36]],
         ['leaf', [-1.6, 2.4, -0.1], { pos: [0.18, TOP + 0.02, 1.28], rot: [-Math.PI / 2, 0, 0.9] }],
-        ['chunk', [-0.55, 3.25, 0.05], [-0.5, 0.18]],
+        ['chunk', [-0.55, 3.25, 0.05], [-0.4, 0.14]],
         ['leaf', [0.55, 2.75, -0.1], { pos: [0.8, TOP + 0.02, 1.34], rot: [-Math.PI / 2, 0, -0.55] }],
-        ['chunk', [-0.9, 1.6, -0.35], [0.48, 0.05]],
+        ['chunk', [-0.9, 1.6, -0.35], [0.4, 0.04]],
       ]
       const layout = NARROW ? LAYOUT.slice(0, 8) : LAYOUT
       const fruits = layout.map(([type, hero, dest], i) => {
@@ -926,24 +927,35 @@ export default function Story() {
             return
           }
 
+          const sc = d.scale * (1 - dis)
+          const floatY = surfY + d.floatOff * (1 - dis) + Math.sin(t * 1.4 + i) * 0.006 * amb - dis * 0.12
+          // Keep the whole piece inside the bowl: at the depth its lowest point reaches, the curved
+          // wall is narrower, so cap how far from the centre it may sit (landing, floating and swirling).
+          const bottom = floatY - TOP - d.dep * (1 - dis)
+          const maxR = Math.max(0, innerR(Math.max(bottom, 0.09)) - d.ext * (1 - dis) - 0.02)
+          const landR = Math.min(d.r0, maxR)
+          const landX = Math.cos(d.a0) * landR, landZ = Math.sin(d.a0) * landR
           const ang = d.a0 + swirlK * Math.PI * 3.2
-          const rr = d.r0 * (1 - 0.6 * swirlK)
+          const rr = Math.min(d.r0 * (1 - 0.6 * swirlK), maxR)
           const lx = Math.cos(ang) * rr, lz = Math.sin(ang) * rr
-          const floatY = surfY - d.size * d.sink + Math.sin(t * 1.4 + i) * 0.006 * amb - dis * d.size * 1.4
           if (fall <= 0) f.position.set(sx, sy, sz)
           else if (fall < 1) {
             const e = easeOut(fall)
-            f.position.set(lerp(sx, bowl.position.x + d.lx, e), lerp(sy, floatY, fall * fall), lerp(sz, d.lz, e))
+            f.position.set(lerp(sx, bowl.position.x + landX, e), lerp(sy, floatY, fall * fall), lerp(sz, landZ, e))
           } else f.position.set(bowl.position.x + lx, floatY, lz)
-          f.rotation.set(d.rx + fall * d.spin + flutter, d.ry + t * 0.25 * amb + swirlK * 2.5, d.rz)
-          const sc = d.scale * (1 - dis)
+          // tumble through the air, then settle: halves float cut-face-up like real fruit in milk
+          const settle = easeIO(fall)
+          const airRx = d.rx + fall * d.spin + flutter
+          const yaw = d.ry + t * 0.25 * amb + swirlK * 2.5
+          if (d.flat) f.rotation.set(lerp(airRx, 0, settle), yaw, lerp(d.rz, -Math.PI / 2, settle))
+          else f.rotation.set(airRx, yaw, d.rz)
           f.visible = sc > 0.004
           f.scale.setScalar(Math.max(sc, 0.0001))
 
           const landed = p >= d.t1 && p < 0.53
           if (landed && !d.landed && !quiet) {
-            addImpact(d.lx / R, -d.lz / R, d.size * 4)
-            spawn(bowl.position.x + d.lx, surfY + 0.01, d.lz, Math.round(6 + d.size * 40), 1.2 + d.size * 3, 0.02 + d.size * 0.06)
+            addImpact(landX / R, -landZ / R, d.size * 4)
+            spawn(bowl.position.x + landX, surfY + 0.01, landZ, Math.round(6 + d.size * 40), 1.2 + d.size * 3, 0.02 + d.size * 0.06)
           }
           d.landed = landed
 
