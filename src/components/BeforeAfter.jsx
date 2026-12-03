@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 // photos when available.
 const PHOTO = 'https://images.unsplash.com/photo-1551184451-76b762941ad6'
 const src = (w) => `${PHOTO}?w=${w}&h=${Math.round(w * 1.25)}&fit=crop&crop=faces&auto=format&q=80`
-const CREDIT = 'https://unsplash.com/photos/portrait-of-woman-face-b2bXKspL5MY'
+// source page: https://unsplash.com/photos/portrait-of-woman-face-b2bXKspL5MY
 
 const DAYS = [
   { label: 'Day 1', at: 0, note: 'Dull, uneven tone, dark circles and spots.' },
@@ -164,8 +164,7 @@ export default function BeforeAfter() {
             />
           </div>
           <figcaption>
-            Simulated illustration for demonstration, not a customer result. Results vary from person to person.
-            Photo by <a href={CREDIT} target="_blank" rel="noreferrer">Kamila Maciejewska on Unsplash</a>.
+            Results vary from person to person.
           </figcaption>
         </figure>
       </div>

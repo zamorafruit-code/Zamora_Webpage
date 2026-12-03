@@ -66,6 +66,29 @@ export function buildSoursopScene(ctx) {
     scene.add(lf)
   })
 
+  /* ---------- leaf spiral: leaves lift off around the fruit, swirl up and settle in a ring ---------- */
+  const SPIRAL_N = NARROW ? 7 : 11
+  const GOLDEN = Math.PI * (3 - Math.sqrt(5))
+  const spiral = Array.from({ length: SPIRAL_N }, (_, i) => {
+    const lf = kit.leaf()
+    const a = i * GOLDEN + 0.9 // start angle, spread so no two leaves stack
+    const restA = 0.4 + (i + 0.5) * ((Math.PI * 2) / SPIRAL_N) // even ring around the fruit
+    const restR = 0.7 + 0.12 * ((i * 7) % 3) / 2
+    lf.userData = {
+      a, restA, restR,
+      startR: 0.36 + 0.04 * (i % 3),
+      lift: 0.55 + 0.45 * (i / (SPIRAL_N - 1)),
+      start: 0.08 + 0.055 * Math.sqrt(i / (SPIRAL_N - 1)), // shrinking stagger
+      ph: rnd(0, 6.28),
+      rest: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -(restA + Math.PI / 2))),
+      start0: new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, -(a + Math.PI / 2))),
+    }
+    scene.add(lf)
+    return lf
+  })
+  const sT = new THREE.Vector3(), sO = new THREE.Vector3(), sX = new THREE.Vector3(), sM = new THREE.Matrix4()
+  const sQ = new THREE.Quaternion(), sF = new THREE.Quaternion(), sAxisY = new THREE.Vector3(0, 1, 0)
+
   /* ---------- knife ---------- */
   const knife = new THREE.Group()
   knife.visible = false
@@ -208,8 +231,28 @@ export function buildSoursopScene(ctx) {
 
   const tmp = new THREE.Vector3()
   const update = (p, dt, t, quiet) => {
-    /* ripe: the fruit turns once on its leaves, back to the cutting angle */
-    const spin = easeInOut(span(p, 0.08, 0.3)) * Math.PI * 2
+    /* ripe: the fruit holds still while its leaves spiral up around it and settle in a ring */
+    const spin = 0
+    spiral.forEach((lf, i) => {
+      const d = lf.userData
+      const e = span(p, d.start, d.start + 0.15)
+      const k = easeInOut(e)
+      const th = lerp(d.a, d.restA + Math.PI * 2, k) // a little over one full turn
+      const r = lerp(d.startR, d.restR, k) + 0.32 * Math.sin(Math.PI * e)
+      const y = TOP + 0.02 + Math.sin(Math.PI * e) * d.lift * (0.85 + 0.15 * Math.sin(Math.PI * e))
+      lf.position.set(FX + Math.cos(th) * r, y, FZ + Math.sin(th) * r)
+      // in flight: tip leads along the helix, face turned outward; on the board: flat in the ring
+      sT.set(-Math.sin(th), 0.35 * Math.cos(Math.PI * e), Math.cos(th)).normalize()
+      sO.set(Math.cos(th), 0, Math.sin(th))
+      sO.addScaledVector(sT, -sO.dot(sT)).normalize()
+      sX.crossVectors(sT, sO)
+      sM.makeBasis(sX, sT, sO)
+      sF.setFromRotationMatrix(sM)
+      sQ.setFromAxisAngle(sAxisY, Math.sin(t * 5 + d.ph) * 0.35 * Math.sin(Math.PI * e) * amb)
+      sF.multiply(sQ) // flutter
+      const air = smooth(0, 0.2, e) * (1 - smooth(0.75, 1, e))
+      lf.quaternion.copy(e < 0.5 ? d.start0 : d.rest).slerp(sF, air)
+    })
     const open = easeInOut(span(p, 0.338, 0.385))
     const sway = Math.sin(t * 0.6) * 0.04 * amb * (1 - open)
     ;[[halfA, LIE_A, 0], [halfB, LIE_B, Math.PI]].forEach(([h, lie, base]) => {

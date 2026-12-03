@@ -3,6 +3,7 @@ import MilkStory from './components/MilkStory.jsx'
 import CreamStory from './components/CreamStory.jsx'
 import BeforeAfter from './components/BeforeAfter.jsx'
 import Range from './components/Range.jsx'
+import MilkAges from './components/MilkAges.jsx'
 import Ingredients from './components/Ingredients.jsx'
 import Ages from './components/Ages.jsx'
 import Ritual from './components/Ritual.jsx'
@@ -18,6 +19,7 @@ export default function App() {
         <MilkStory />
         <CreamStory />
         <Range />
+        <MilkAges />
         <BeforeAfter />
         <Ingredients />
         <Ages />
