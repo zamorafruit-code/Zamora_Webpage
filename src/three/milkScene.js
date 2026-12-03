@@ -11,32 +11,36 @@ export function buildMilkScene(ctx) {
 
   /* ---------- materials ---------- */
   const marbleTex = tex(1024, 512, (g, w, h) => {
-    g.fillStyle = '#f3f1ed'; g.fillRect(0, 0, w, h)
-    for (let i = 0; i < 6; i++) {
-      const rg = g.createRadialGradient(rnd(0, w), rnd(0, h), 10, rnd(0, w), rnd(0, h), rnd(120, 300))
-      rg.addColorStop(0, 'rgba(200,198,192,0.18)'); rg.addColorStop(1, 'rgba(200,198,192,0)')
+    g.fillStyle = '#231e1f'; g.fillRect(0, 0, w, h)
+    for (let i = 0; i < 9; i++) {
+      const x = rnd(0, w), y = rnd(0, h), rg = g.createRadialGradient(x, y, 10, x, y, rnd(120, 320))
+      rg.addColorStop(0, i % 2 ? 'rgba(70,52,56,0.5)' : 'rgba(12,10,11,0.5)'); rg.addColorStop(1, 'rgba(0,0,0,0)')
       g.fillStyle = rg; g.fillRect(0, 0, w, h)
     }
-    for (let i = 0; i < 16; i++) {
-      g.strokeStyle = `rgba(${(150 + rnd(0, 40)) | 0},${(150 + rnd(0, 40)) | 0},${(156 + rnd(0, 40)) | 0},${rnd(0.12, 0.3).toFixed(2)})`
-      g.lineWidth = rnd(0.6, 2.4)
-      g.beginPath()
-      let x = rnd(0, w), y = rnd(0, h)
-      g.moveTo(x, y)
-      for (let k = 0; k < 8; k++) { const nx = x + rnd(40, 140), ny = y + rnd(-60, 60); g.quadraticCurveTo(nx - rnd(20, 60), ny + rnd(-40, 40), nx, ny); x = nx; y = ny }
-      g.stroke()
+    const vein = (col, a0, a1, lw0, lw1, n) => {
+      for (let i = 0; i < n; i++) {
+        g.strokeStyle = col.replace('A', rnd(a0, a1).toFixed(2))
+        g.lineWidth = rnd(lw0, lw1)
+        g.beginPath()
+        let x = rnd(-100, w), y = rnd(0, h)
+        g.moveTo(x, y)
+        for (let k = 0; k < 9; k++) { const nx = x + rnd(40, 150), ny = y + rnd(-70, 70); g.quadraticCurveTo(nx - rnd(20, 60), ny + rnd(-40, 40), nx, ny); x = nx; y = ny }
+        g.stroke()
+      }
     }
+    vein('rgba(214,206,200,A)', 0.08, 0.2, 0.5, 1.4, 22) // faint white veins
+    vein('rgba(212,172,104,A)', 0.45, 0.85, 0.8, 2.2, 9) // gold veins
   })
   marbleTex.wrapS = marbleTex.wrapT = THREE.RepeatWrapping
   marbleTex.repeat.set(2, 1)
-  const marble = new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.28, clearcoat: 0.6, clearcoatRoughness: 0.2, envMapIntensity: 0.7 })
+  const marble = new THREE.MeshPhysicalMaterial({ map: marbleTex, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.08, envMapIntensity: 0.9 })
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a466, metalness: 1, roughness: 0.28, envMapIntensity: 1.1 })
   const steel = new THREE.MeshStandardMaterial({ color: 0xdfe2e4, metalness: 1, roughness: 0.2, envMapIntensity: 1.2 })
   // three botanical drops fold into the milk; the label wears the same colours
   const TINTS = [
-    { hex: '#d9718f', x: -0.4, y: 0.16, t: 0.272 }, // rose
-    { hex: '#e8ad4f', x: 0.36, y: 0.26, t: 0.288 }, // saffron honey
-    { hex: '#86b08a', x: 0.04, y: -0.42, t: 0.304 }, // sage
+    { hex: '#e58fa6', x: -0.4, y: 0.16, t: 0.272 }, // rose
+    { hex: '#d8a24a', x: 0.36, y: 0.26, t: 0.288 }, // gold
+    { hex: '#a9416a', x: 0.04, y: -0.42, t: 0.304 }, // berry
   ]
   const PALETTE = TINTS.map((d) => d.hex)
   const MILK = new THREE.Color('#fbf8f2'), BLEND = new THREE.Color('#f9eee8')
@@ -59,6 +63,12 @@ export function buildMilkScene(ctx) {
     const t2 = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 2.3, 0.17, 96), marble)
     t2.position.set(0.25, 0.265, 0)
     ;[t1, t2].forEach((m) => { m.castShadow = true; m.receiveShadow = true; scene.add(m) })
+    ;[[2.6, 0.18], [2.3, 0.35]].forEach(([r, y]) => {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(r + 0.005, 0.012, 10, 160), gold)
+      rim.rotation.x = Math.PI / 2
+      rim.position.set(0.25, y, 0)
+      scene.add(rim)
+    })
   }
 
   /* ---------- glass beaker: the formulation vessel ---------- */
@@ -154,7 +164,7 @@ export function buildMilkScene(ctx) {
   product.position.set(1.2, TOP, 0.15)
   scene.add(product)
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), TOP)
-  product.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.3, 0], [0.33, 0.03], [0.34, 0.08], [0.34, 0.9], [0.32, 1.0], [0.22, 1.07], [0.15, 1.1], [0.14, 1.18], [0.11, 1.18], [0.11, 1.1]]), 96), glassMaterial({ roughness: 0.34, thickness: 0.4 })))
+  product.add(new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.3, 0], [0.33, 0.03], [0.34, 0.08], [0.34, 0.9], [0.32, 1.0], [0.22, 1.07], [0.15, 1.1], [0.14, 1.18], [0.11, 1.18], [0.11, 1.1]]), 96), glassMaterial({ roughness: 0.16, thickness: 0.35 })))
   const fillMesh = new THREE.Mesh(
     new THREE.LatheGeometry(v2([[0, 0.03], [0.31, 0.03], [0.316, 0.08], [0.316, 0.88], [0.27, 0.97], [0, 0.97]]), 64),
     new THREE.MeshPhysicalMaterial({ color: 0xf8ece5, roughness: 0.28, clearcoat: 0.4, side: THREE.DoubleSide, clippingPlanes: [clip], clipShadows: true }),

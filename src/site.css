@@ -108,12 +108,14 @@ p { margin: 0; }
 .story { position: relative; height: 640vh; }
 .story-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; isolation: isolate; }
 .story-bg { position: absolute; inset: 0; z-index: 0; }
+/* Zamora Milk: rose clay backdrop, so white milk, glass and cotton read crisply against it */
+.story-milk { --ink-3: #5a4e4f; --stage: 238, 216, 208; }
 .story-milk .story-bg {
   background:
-    radial-gradient(58% 62% at 66% 60%, #FFFFFF 0%, rgba(255, 255, 255, 0) 72%),
-    radial-gradient(40% 44% at 88% 14%, rgba(206, 214, 224, 0.28), rgba(206, 214, 224, 0) 70%),
-    radial-gradient(40% 44% at 8% 96%, rgba(232, 214, 204, 0.3), rgba(232, 214, 204, 0) 70%),
-    linear-gradient(180deg, #F6F3EE 0%, var(--ivory) 100%);
+    radial-gradient(52% 58% at 66% 58%, #F8EAE4 0%, rgba(248, 234, 228, 0) 72%),
+    radial-gradient(42% 46% at 92% 10%, rgba(169, 63, 99, 0.16), rgba(169, 63, 99, 0) 70%),
+    radial-gradient(42% 46% at 6% 98%, rgba(216, 162, 74, 0.16), rgba(216, 162, 74, 0) 70%),
+    linear-gradient(180deg, #EFD9D1 0%, #E8CBC2 100%);
 }
 .story-cream .story-bg {
   background:
@@ -127,6 +129,7 @@ p { margin: 0; }
   position: absolute; inset: 0; z-index: 2; pointer-events: none;
   background: linear-gradient(90deg, rgba(248, 243, 236, 0.95) 0%, rgba(248, 243, 236, 0.72) 26%, rgba(248, 243, 236, 0) 48%);
 }
+.story-milk .story-shade { background: linear-gradient(90deg, rgba(var(--stage), 0.95) 0%, rgba(var(--stage), 0.72) 26%, rgba(var(--stage), 0) 48%); }
 .story-copy { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
 /* the wrapper only positions; JS animates title, body and buttons individually */
 .story-ch {
@@ -186,6 +189,7 @@ p { margin: 0; }
   position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: var(--ivory);
   transition: opacity 500ms var(--ease-out), visibility 500ms;
 }
+.story-milk .story-loading { background: rgb(var(--stage)); }
 .story-loading > div { display: grid; justify-items: center; gap: 14px; }
 .story-loading svg { animation: breathe 1.6s var(--ease-in-out) infinite; }
 .story-loading p { font: 600 12px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
@@ -288,6 +292,7 @@ p { margin: 0; }
   .nav a:not(.btn) { display: none; }
   .story { height: 560vh; }
   .story-shade { background: linear-gradient(0deg, rgba(248, 243, 236, 0.96) 0%, rgba(248, 243, 236, 0.74) 32%, rgba(248, 243, 236, 0) 54%); }
+  .story-milk .story-shade { background: linear-gradient(0deg, rgba(var(--stage), 0.96) 0%, rgba(var(--stage), 0.74) 32%, rgba(var(--stage), 0) 54%); }
   .story-ch { top: auto; bottom: 86px; left: 24px; right: 24px; width: auto; transform: none; }
   .story-title.is-hero { font-size: 46px; }
   .story-title { font-size: 38px; }
