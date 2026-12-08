@@ -16,7 +16,11 @@ const AUTO_SECONDS = 32 // full story at auto-play speed
 const CAP_IN = 0.03 // caption entrance length (scroll units)
 const CAP_OUT = 0.018 // exits are shorter, and all parts leave together
 
-export function createStory({ section, stage, chapters, steps, build }) {
+// panel: the scene fills a panel beside another one (no caption offset, wider fov for narrow aspects).
+// chrome: where captions, steps, bar and buttons live (defaults to the stage).
+// register: only one panel per section should drive auto-play.
+const PANEL_ASPECT = 1.75 // scenes were framed for this aspect; narrower panels widen the fov to keep it all in view
+export function createStory({ section, stage, chapters, steps, build, chrome = stage, panel = false, register = true }) {
   let disposed = false
   let raf = 0
   const cleanups = []
@@ -32,7 +36,7 @@ export function createStory({ section, stage, chapters, steps, build }) {
     const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const COARSE = window.matchMedia('(pointer: coarse)').matches
     const NARROW = window.matchMedia('(max-width: 820px)').matches
-    const $$ = (s) => [...stage.querySelectorAll(s)]
+    const $$ = (s) => [...chrome.querySelectorAll(s)]
 
     /* ---------- renderer ---------- */
     const canvas = document.createElement('canvas')
@@ -60,7 +64,8 @@ export function createStory({ section, stage, chapters, steps, build }) {
     const frameCamera = () => {
       camera.aspect = W / H
       // captions sit on the left on desktop and at the bottom on phones
-      if (W > 820) camera.setViewOffset(W, H, -W * 0.13, 0, W, H)
+      if (panel) camera.clearViewOffset()
+      else if (W > 820) camera.setViewOffset(W, H, -W * 0.13, 0, W, H)
       else camera.setViewOffset(W, H, 0, H * 0.15, W, H)
       camera.updateProjectionMatrix()
     }
@@ -108,7 +113,7 @@ export function createStory({ section, stage, chapters, steps, build }) {
 
     /* ---------- captions: title leads, body and buttons follow; exits leave together ---------- */
     const caps = chapters.map((_, i) => {
-      const el = stage.querySelector(`[data-ch="${i}"]`)
+      const el = chrome.querySelector(`[data-ch="${i}"]`)
       return { el, lead: el.querySelector('h1, h2'), body: el.querySelector('.story-body'), cta: el.querySelector('.story-cta'), sig: '' }
     })
     const move = REDUCED ? 0 : 1
@@ -132,8 +137,8 @@ export function createStory({ section, stage, chapters, steps, build }) {
     }
     const stepEls = $$('.story-steps li')
     let stepOn = -2
-    const bar = stage.querySelector('.story-bar span')
-    const hint = stage.querySelector('.story-hint')
+    const bar = chrome.querySelector('.story-bar span')
+    const hint = chrome.querySelector('.story-hint')
     const paintChrome = (p) => {
       paintCaptions(p)
       let on = -1
@@ -216,7 +221,7 @@ export function createStory({ section, stage, chapters, steps, build }) {
       }
       setAuto(true)
     }
-    cleanups.push(registerStory(api))
+    if (register) cleanups.push(registerStory(api))
     const playEls = $$('[data-autoplay]')
     const onPlayBtn = () => (auto ? api.stop() : api.play(false))
     const isControl = (e) => Boolean(e.target && e.target.closest && e.target.closest('button, a, input, textarea, select'))
@@ -276,7 +281,12 @@ export function createStory({ section, stage, chapters, steps, build }) {
         camera.position.set(c[0] + pointer.sx * 0.16 + Math.sin(t * 0.27) * 0.03 * amb, c[1] - pointer.sy * 0.09 + Math.sin(t * 0.41) * 0.025 * amb, c[2])
         camTarget.set(c[3], c[4], c[5])
         camera.lookAt(camTarget)
-        if (Math.abs(camera.fov - c[6]) > 0.01) { camera.fov = c[6]; camera.updateProjectionMatrix() }
+        let fov = c[6]
+        const aspect = W / H
+        if (panel && aspect < PANEL_ASPECT) {
+          fov = Math.min(62, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (PANEL_ASPECT / aspect)) * 180) / Math.PI)
+        }
+        if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
         story.update(p, dt, t, quiet)
         paintChrome(p)
         renderer.render(scene, camera)

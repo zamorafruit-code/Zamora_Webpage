@@ -24,10 +24,10 @@ export default function Header() {
           <Logo />
         </a>
         <nav className="nav" aria-label="Main">
-          <a href="#milk">Zamora Milk</a>
-          <a href="#cream">Fruits Cream</a>
+          <a href="#made">How it's made</a>
+          <a href="#milk-details">Zamora Milk</a>
+          <a href="#cream-details">Fruits Cream</a>
           <a href="#results">Results</a>
-          <a href="#ritual">Ritual</a>
           <a href="#visit">Visit</a>
           <button
             type="button"

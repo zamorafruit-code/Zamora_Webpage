@@ -37,7 +37,10 @@ export default function Range() {
               <ul>
                 {pr.points.map((pt) => <li key={pt}>{pt}</li>)}
               </ul>
-              <a className="range-link" href={`#${pr.id}`}>Watch it being made</a>
+              <div className="range-links">
+                <a className="range-link" href={`#${pr.id}-details`}>Product details</a>
+                <a className="range-link" href={`#${pr.id}`}>Watch it being made</a>
+              </div>
             </article>
           ))}
         </div>
