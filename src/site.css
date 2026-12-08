@@ -535,32 +535,43 @@ p { margin: 0; }
   .pd-grid, .cd-use-grid, .cd-fruits { grid-template-columns: 1fr; }
 }
 
-/* ---------- How it's made: one video, Fruits Cream then Milk ---------- */
-.vp-head { display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-.story-quality.vp-quality { position: static; }
-.vp-frame { position: relative; aspect-ratio: 16 / 9; max-height: 78vh; width: 100%; margin-inline: auto; border-radius: 18px; overflow: hidden; isolation: isolate; background: #efe6dc; box-shadow: 0 30px 60px -30px rgba(40, 25, 20, 0.35); }
-.vp-clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 600ms var(--ease-out), visibility 0s 600ms; }
-.vp-frame[data-current="0"] .vp-clip[data-clip="0"], .vp-frame[data-current="1"] .vp-clip[data-clip="1"] { opacity: 1; visibility: visible; transition: opacity 600ms var(--ease-out); }
+/* ---------- How it's made: one full-screen film, Fruits Cream then Milk ---------- */
+.vp { position: relative; scroll-margin-top: var(--header); }
+/* fills the screen under the fixed header, edge to edge, so it reads as part of the page */
+.vp-frame { position: relative; width: 100%; height: calc(100svh - var(--header)); min-height: 520px; margin-top: var(--header); overflow: hidden; isolation: isolate; background: #efe6dc; }
+.vp-clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--ease-out), visibility 0s 700ms; }
+.vp-frame[data-current="0"] .vp-clip[data-clip="0"], .vp-frame[data-current="1"] .vp-clip[data-clip="1"] { opacity: 1; visibility: visible; transition: opacity 700ms var(--ease-out); }
 .vp-stage { position: absolute; inset: 0; }
 .vp-stage.ready .story-loading { opacity: 0; visibility: hidden; }
-/* captions sit on the film like subtitles, over a soft scrim */
-.vp-caps { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; height: 42%; pointer-events: none; background: linear-gradient(0deg, rgba(255, 252, 247, 0.92) 0%, rgba(255, 252, 247, 0.7) 45%, rgba(255, 252, 247, 0) 100%); }
-.vp-caps .vp-cap { position: absolute; left: clamp(18px, 3vw, 40px); right: clamp(18px, 3vw, 40px); bottom: clamp(16px, 2.6vw, 34px); top: auto; width: auto; transform: none; }
-.vp-cap .story-title { font-size: clamp(24px, 2.8vw, 42px); line-height: 1.02; }
-.vp-cap .story-title br { display: none; }
-.vp-cap .story-body { margin-top: 8px; font-size: clamp(13.5px, 1.15vw, 16px); line-height: 1.5; max-width: 70ch; }
-.vp-clip:has(.vp-stage.no-gl) .vp-cap:first-child { opacity: 1; visibility: visible; }
-.vp-hit { position: absolute; inset: 0; z-index: 4; background: transparent; border: 0; cursor: pointer; }
-.vp-big { position: absolute; z-index: 5; left: 50%; top: 42%; width: 74px; height: 74px; margin: -37px 0 0 -37px; border-radius: 50%; display: grid; place-items: center; background: rgba(30, 22, 20, 0.72); color: #fff; pointer-events: none; }
-.vp-big svg { width: 30px; height: 30px; margin-left: 4px; }
+/* soft fades at top and bottom melt the film into the page and keep text readable */
+.vp-frame::before, .vp-frame::after { content: ''; position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; }
+.vp-frame::before { top: 0; height: 120px; background: linear-gradient(180deg, rgba(248, 243, 236, 0.85), rgba(248, 243, 236, 0)); }
+.vp-frame::after { bottom: 0; height: 46%; background: linear-gradient(0deg, rgba(248, 243, 236, 0.97) 0%, rgba(248, 243, 236, 0.78) 40%, rgba(248, 243, 236, 0) 100%); }
 
-.vp-controls { display: flex; align-items: center; gap: 14px 20px; margin-top: 16px; flex-wrap: wrap; }
-.vp-play { flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: var(--milk); cursor: pointer; }
-.vp-play svg { width: 16px; height: 16px; }
+.vp-caps { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none; }
+.vp-caps .vp-cap { position: absolute; left: max(24px, calc((100% - 1200px) / 2 + 24px)); right: max(24px, calc((100% - 1200px) / 2 + 24px)); bottom: 108px; top: auto; width: auto; transform: none; }
+.vp-cap .story-title { font-size: clamp(30px, 3.6vw, 58px); line-height: 1; }
+.vp-cap .story-title br { display: none; }
+.vp-cap .story-body { margin-top: 10px; font-size: clamp(14.5px, 1.2vw, 17.5px); line-height: 1.55; max-width: 66ch; }
+.vp-clip:has(.vp-stage.no-gl) .vp-cap:first-child { opacity: 1; visibility: visible; }
+.vp-hit { position: absolute; inset: 0; z-index: 5; background: transparent; border: 0; cursor: pointer; }
+.vp-big { position: absolute; z-index: 6; left: 50%; top: 42%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; background: rgba(30, 22, 20, 0.72); color: #fff; pointer-events: none; }
+.vp-big svg { width: 34px; height: 34px; margin-left: 4px; }
+
+.vp-top, .vp-controls { position: absolute; z-index: 7; left: max(24px, calc((100% - 1200px) / 2 + 24px)); right: max(24px, calc((100% - 1200px) / 2 + 24px)); }
+.vp-top { top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.vp-top > * { pointer-events: auto; }
+.vp-eyebrow { font: 700 12px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink); }
+.vp-eyebrow span { color: var(--ink-3); }
+.story-quality.vp-quality { position: static; }
+
+.vp-controls { bottom: 26px; display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; }
+.vp-play { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: var(--milk); cursor: pointer; }
+.vp-play svg { width: 17px; height: 17px; }
 .vp-tracks { flex: 1; min-width: 260px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .vp-label { display: block; border: 0; background: none; padding: 0 0 6px; cursor: pointer; font: 600 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-align: left; }
 .vp-track.on .vp-label { color: var(--ink); }
-.vp-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; cursor: pointer; }
+.vp-bar { height: 5px; border-radius: 3px; background: rgba(40, 30, 25, 0.14); overflow: hidden; cursor: pointer; }
 .vp-bar span { display: block; height: 100%; transform-origin: left; transform: scaleX(0); }
 .vp-cream .vp-bar span { background: var(--sage-ink); }
 .vp-milk .vp-bar span { background: var(--berry); }
@@ -570,9 +581,17 @@ p { margin: 0; }
 .vp-more span { display: inline-block; transition: transform 200ms var(--ease-out); }
 .vp-more:hover span { transform: translateX(4px); }
 @media (max-width: 820px) {
-  .vp-frame { aspect-ratio: 4 / 5; border-radius: 14px; }
-  .vp-caps { height: 48%; }
+  .vp-frame { min-height: 560px; }
+  .vp-frame::after { height: 58%; }
+  .vp-caps { height: 58%; }
+  .vp-caps .vp-cap { left: 18px; right: 18px; bottom: 150px; }
+  .vp-cap .story-title { font-size: 28px; }
+  .vp-cap .story-body { font-size: 14px; }
+  .vp-top { top: 14px; left: 18px; right: 18px; }
   .story-quality.vp-quality { display: none; }
-  .vp-tracks { grid-template-columns: 1fr; min-width: 0; }
-  .vp-more { width: 100%; }
+  .vp-controls { left: 18px; right: 18px; bottom: 16px; gap: 10px 14px; }
+  .vp-play { width: 42px; height: 42px; }
+  .vp-tracks { min-width: 0; gap: 10px; }
+  .vp-label { font-size: 10.5px; letter-spacing: 0.04em; }
+  .vp-more { width: 100%; font-size: 13.5px; }
 }

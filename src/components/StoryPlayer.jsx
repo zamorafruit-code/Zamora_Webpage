@@ -136,10 +136,15 @@ export default function StoryPlayer() {
 
   const clip = CLIPS[current]
   return (
-    <section className="section vp" id="made" ref={sectionRef} aria-label="How Zamora Fruits Cream and Zamora Milk are made">
-      <div className="wrap">
-        <div className="vp-head">
-          <h2 className="sec-title">How it&rsquo;s made.</h2>
+    <section className="vp" id="made" ref={sectionRef} aria-label="How Zamora Fruits Cream and Zamora Milk are made">
+      {/* the film fills the screen below the header; controls sit on top of it like a video player */}
+      <div className="vp-frame" data-current={current}>
+        {CLIPS.map((c, i) => <Clip key={c.id} clip={c} index={i} section={sectionRef} timeRef={timeRef} />)}
+        <button type="button" className="vp-hit" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
+        {!playing && <span className="vp-big" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13.5 8z" fill="currentColor" /></svg></span>}
+
+        <div className="vp-top">
+          <p className="vp-eyebrow">How it&rsquo;s made <span>· {current + 1} of {CLIPS.length}</span></p>
           <div className="story-quality vp-quality" role="group" aria-label="Render quality">
             <span>Quality</span>
             {QUALITIES.map((q) => (
@@ -148,12 +153,6 @@ export default function StoryPlayer() {
               </button>
             ))}
           </div>
-        </div>
-
-        <div className="vp-frame" data-current={current}>
-          {CLIPS.map((c, i) => <Clip key={c.id} clip={c} index={i} section={sectionRef} timeRef={timeRef} />)}
-          <button type="button" className="vp-hit" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
-          {!playing && <span className="vp-big" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13.5 8z" fill="currentColor" /></svg></span>}
         </div>
 
         <div className="vp-controls">
