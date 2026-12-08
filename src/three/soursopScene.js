@@ -1,9 +1,10 @@
-// Zamora Fruits Cream: ripe fruit -> knife cut, halves fall open, seeds pop -> flesh scooped and ground
-// to a cream -> cream coils into the jar, lid screws on -> product.
+// Zamora Fruits Cream: soursop and avocado -> knife cuts both, halves fall open, seeds pop, avocado shows its pit
+// -> soursop and avocado flesh scooped and ground to a cream -> cream coils into the jar, lid screws on -> product.
 import * as THREE from 'three'
 import { clamp, lerp, span, smooth, rnd, v2, taperTube, revealTube, createLiquid, createSplash, glassMaterial, flowTexture, makeLabel } from './kit.js'
 import { easeOut, easeInOut } from './motion.js'
 import { createSoursopKit } from './soursop.js'
+import { createAvocadoKit } from './avocado.js'
 
 export function buildSoursopScene(ctx) {
   const { scene, renderer, tex, textures, TOP, NARROW, REDUCED, isDisposed } = ctx
@@ -40,8 +41,8 @@ export function buildSoursopScene(ctx) {
   const gold = new THREE.MeshStandardMaterial({ color: 0xc9a466, metalness: 1, roughness: 0.28, envMapIntensity: 1.1 })
   const steel = new THREE.MeshStandardMaterial({ color: 0xd9dde0, metalness: 1, roughness: 0.16, envMapIntensity: 1.3 })
   const handleMat = new THREE.MeshStandardMaterial({ color: 0x3b2a1e, roughness: 0.55 })
-  const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xf1ead4, roughness: 0.5, clearcoat: 0.25, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
-  const creamFlow = new THREE.MeshPhysicalMaterial({ map: flowTexture(tex, '#efe7cf', '#f8f3e3'), roughness: 0.45, clearcoat: 0.3, envMapIntensity: 0.7 })
+  const creamMat = new THREE.MeshPhysicalMaterial({ color: 0xdfe6b0, roughness: 0.5, clearcoat: 0.25, sheen: 0.4, sheenColor: new THREE.Color('#ffffff') })
+  const creamFlow = new THREE.MeshPhysicalMaterial({ map: flowTexture(tex, '#dbe3a9', '#edf1cf'), roughness: 0.45, clearcoat: 0.3, envMapIntensity: 0.7 })
 
   /* ---------- oak board ---------- */
   {
@@ -88,6 +89,17 @@ export function buildSoursopScene(ctx) {
   })
   const sT = new THREE.Vector3(), sO = new THREE.Vector3(), sX = new THREE.Vector3(), sM = new THREE.Matrix4()
   const sQ = new THREE.Quaternion(), sF = new THREE.Quaternion(), sAxisY = new THREE.Vector3(0, 1, 0)
+
+  /* ---------- avocado: lies on its side in front of the mortar; cut lengthwise, halves fall open face up ---------- */
+  const av = createAvocadoKit(tex)
+  const AX = 0.35, AZ = 0.78, AS = 1.15 // in front of the mortar, right of the soursop: always in view
+  const AV_Y = TOP + av.restRadius * AS
+  const avA = av.half(true), avB = av.half(false) // A keeps the pit
+  ;[avA, avB].forEach((h) => { h.scale.setScalar(AS); scene.add(h) })
+  const qLay = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2) // long axis along z
+  const qFlip = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI)
+  const qRoll = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1)
+  const AV_A = new THREE.Vector3(AX + 0.2, AV_Y, AZ), AV_B = new THREE.Vector3(AX - 0.2, AV_Y, AZ)
 
   /* ---------- knife ---------- */
   const knife = new THREE.Group()
@@ -136,7 +148,7 @@ export function buildSoursopScene(ctx) {
     mortar.add(m)
   }
   const innerR = (y) => { const c = clamp((0.5 - y) / 0.42, 0, 1); return 0.6 * Math.sqrt(1 - c * c) }
-  const cream = createLiquid({ base: '#f3eddb', blend: '#eee5c8', gloss: 0.35 })
+  const cream = createLiquid({ base: '#f3eddb', blend: '#dbe4a8', gloss: 0.35 })
   mortar.add(cream.mesh)
   const pestle = new THREE.Mesh(new THREE.LatheGeometry(v2([[0, 0], [0.07, 0.012], [0.085, 0.06], [0.07, 0.3], [0.058, 0.55], [0.066, 0.63], [0.05, 0.67], [0, 0.68]]), 40), stone)
   pestle.castShadow = true
@@ -145,7 +157,7 @@ export function buildSoursopScene(ctx) {
   const PESTLE_OUT = new THREE.Vector3(1.5, TOP + 1.9, -0.15)
 
   /* ---------- flesh scooped from the halves into the mortar ---------- */
-  const CHUNK_N = NARROW ? 6 : 9
+  const CHUNK_N = NARROW ? 6 : 8 // + avocado pieces below; 12 pigment slots in total
   const chunks = Array.from({ length: CHUNK_N }, (_, j) => {
     const m = kit.chunk()
     const base = j % 2 ? LIE_A : LIE_B
@@ -162,6 +174,24 @@ export function buildSoursopScene(ctx) {
     cream.color(j, '#e2d7b0')
     return m
   })
+  const AV_CH = NARROW ? 3 : 4
+  const TOTAL_CH = CHUNK_N + AV_CH
+  ;[0.47, 0.486, 0.502, 0.518].slice(0, AV_CH).forEach((start, k) => {
+    const j = CHUNK_N + k
+    const m = av.chunk(kit.chunk())
+    const base = k % 2 ? AV_A : AV_B
+    const ga = j * 2.39996
+    const lr = 0.3 * Math.sqrt((j + 0.5) / TOTAL_CH)
+    m.userData = {
+      from: new THREE.Vector3(base.x + rnd(-0.05, 0.05), AV_Y + 0.03, AZ + rnd(-0.1, 0.1)),
+      lx: Math.cos(ga) * lr, lz: Math.sin(ga) * lr,
+      start, rx: rnd(0, 6), ry: rnd(0, 6), landed: false, size: 1.45, avocado: true,
+    }
+    m.visible = false
+    scene.add(m)
+    cream.color(j, '#86b03a')
+    chunks.push(m)
+  })
 
   /* ---------- the product: frosted jar ---------- */
   const jar = new THREE.Group()
@@ -176,7 +206,7 @@ export function buildSoursopScene(ctx) {
   jar.add(jarCream)
   const jarLabel = new THREE.Mesh(
     new THREE.CylinderGeometry(0.464, 0.464, 0.3, 72, 1, true, -0.7, 1.4),
-    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'FRUITS CREAM · MASK', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#6f8466', palette: ['#5f8f5a', '#c8b26a', '#9cc28a'] }, isDisposed), roughness: 0.85 }),
+    new THREE.MeshStandardMaterial({ map: makeLabel(renderer, textures, { top: 'FRUITS CREAM · MASK', name: 'Zamora', bottom: 'NATURAL SKIN CARE', accent: '#6f8466', palette: ['#5f8f5a', '#c8b26a', '#8fb443'] }, isDisposed), roughness: 0.85 }),
   )
   jarLabel.position.y = 0.21
   jarLabel.castShadow = true
@@ -220,7 +250,7 @@ export function buildSoursopScene(ctx) {
     { p: 0.12, v: [-0.35, 1.6, 3.9, -0.95, 0.78, 0.1, 30] },
     { p: 0.24, v: [-2.3, 1.45, 3.0, -0.95, 0.72, 0.1, 31] },
     { p: 0.33, v: [-0.95, 2.4, 3.5, -0.95, 0.62, 0.1, 32] },
-    { p: 0.43, v: [-0.3, 3.0, 3.8, -0.75, 0.45, 0.05, 33] },
+    { p: 0.43, v: [0.2, 2.5, 3.9, -0.35, 0.4, 0.45, 33] },
     { p: 0.53, v: [0.3, 3.4, 3.4, 0.05, 0.55, -0.1, 33] },
     { p: 0.62, v: [0.6, 4.0, 2.0, 0.6, 0.5, -0.35, 34] },
     { p: 0.72, v: [1.5, 2.8, 4.6, 1.15, 0.85, 0.1, 31] },
@@ -263,14 +293,33 @@ export function buildSoursopScene(ctx) {
     })
 
     /* knife (lead of the cut): drops in, slices down the middle, leaves */
-    knife.visible = p > 0.265 && p < 0.425
+    knife.visible = p > 0.265 && p < 0.46
     if (knife.visible) {
-      const kIn = easeInOut(span(p, 0.29, 0.335))
-      const kOut = easeOut(span(p, 0.385, 0.42))
-      const above = lerp(TOP + 2.6, TOP + 1.25, easeOut(span(p, 0.265, 0.29)))
-      const y = p < 0.29 ? above : lerp(TOP + 1.25, TOP + 0.005, kIn)
-      knife.position.set(FX + kOut * 0.7, lerp(y, TOP + 1.8, kOut), FZ + 0.5 - 0.18 * kIn)
+      if (p < 0.385) {
+        const kIn = easeInOut(span(p, 0.29, 0.335))
+        const above = lerp(TOP + 2.6, TOP + 1.25, easeOut(span(p, 0.265, 0.29)))
+        const y = p < 0.29 ? above : lerp(TOP + 1.25, TOP + 0.005, kIn)
+        knife.position.set(FX, y, FZ + 0.5 - 0.18 * kIn)
+      } else if (p < 0.41) {
+        const k = easeInOut(span(p, 0.385, 0.41))
+        knife.position.set(lerp(FX, AX, k), lerp(TOP + 0.005, TOP + 0.9, k) + Math.sin(k * Math.PI) * 0.45, lerp(FZ + 0.32, AZ + 0.45, k))
+      } else if (p < 0.432) {
+        const k = easeInOut(span(p, 0.41, 0.432))
+        knife.position.set(AX, lerp(TOP + 0.9, TOP + 0.005, k), AZ + 0.45 - 0.18 * k)
+      } else {
+        const k = easeOut(span(p, 0.432, 0.46))
+        knife.position.set(AX + 0.7 * k, lerp(TOP + 0.005, TOP + 1.8, k), AZ + 0.27)
+      }
     }
+
+    /* avocado: halves roll apart face up once the knife is through */
+    const avOpen = easeInOut(span(p, 0.432, 0.462))
+    ;[[avA, AV_A, -1, null], [avB, AV_B, 1, qFlip]].forEach(([h, lie, dir, extra]) => {
+      h.position.set(lerp(AX, lie.x, avOpen), AV_Y + Math.sin(avOpen * Math.PI) * 0.08, AZ)
+      qRoll.setFromAxisAngle(zAxis, dir * (Math.PI / 2) * avOpen)
+      h.quaternion.copy(qRoll).multiply(qLay)
+      if (extra) h.quaternion.multiply(extra)
+    })
 
     /* seeds pop as the halves land */
     seeds.forEach((m) => {
@@ -318,14 +367,16 @@ export function buildSoursopScene(ctx) {
         m.position.set(lerp(d.from.x, tx, e), lerp(d.from.y, floatY, e) + Math.sin(e * Math.PI) * 0.55, lerp(d.from.z, tz, e))
       }
       m.rotation.set(d.rx + e * 3, d.ry + grind * 4, 0)
-      m.scale.setScalar(Math.max(0.0001, (0.92 + 0.08 * show) * (1 - dis)))
+      m.scale.setScalar(Math.max(0.0001, (0.92 + 0.08 * show) * (1 - dis) * (d.size || 1)))
       const landed = e >= 1
       if (landed && !d.landed && !quiet) {
         cream.impact(d.lx / R, -d.lz / R, 0.5, t)
         splash.spawn(mortar.position.x + d.lx, surfY + 0.01, mortar.position.z + d.lz, 8, 1.2, 0.022)
       }
       d.landed = landed
-      cream.pigment(j, lx / R, -lz / R, 0.1 + 0.3 * grind, landed ? 0.9 * (1 - grind * 0.3) : 0)
+      // avocado blooms wider and stronger, so a green swirl clearly runs through the cream as it's ground
+      const sig = d.avocado ? 0.16 + 0.38 * grind : 0.1 + 0.3 * grind
+      cream.pigment(j, lx / R, -lz / R, sig, landed ? (d.avocado ? 1 : 0.9 * (1 - grind * 0.3)) : 0)
     })
 
     /* pestle grinds two circles */

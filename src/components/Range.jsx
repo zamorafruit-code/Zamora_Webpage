@@ -20,11 +20,14 @@ export default function Range() {
       <div className="wrap">
         <div className="sec-head">
           <h2 className="sec-title">Two elixirs. Daily, and twice a week.</h2>
-          <p className="lede">
-            Zamora Milk to cleanse, nourish, rebuild, tighten and hydrate, for soft, supple and glowing skin.
-            <br />
-            Zamora Fruits Cream, a mask to stop hyperpigmentation for brighter, fairer skin.
-          </p>
+          <div className="range-lines">
+            <p className="lede">
+              <b>Zamora Milk</b>, daily: to cleanse, nourish, rebuild, tighten and hydrate, for soft, supple and glowing skin.
+            </p>
+            <p className="lede">
+              <b>Zamora Mask</b>, twice a week: the Zamora Fruits Cream mask to stop hyperpigmentation, for brighter and fairer skin.
+            </p>
+          </div>
         </div>
         <div className="range-grid">
           {PRODUCTS.map((pr) => (

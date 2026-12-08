@@ -10,7 +10,7 @@ const src = (w) => `${PHOTO}?w=${w}&h=${Math.round(w * 1.25)}&fit=crop&crop=face
 
 const DAYS = [
   { label: 'Day 1', at: 0, note: 'Dull, uneven tone, dark circles and spots.' },
-  { label: 'Day 7', at: 0.45, note: 'Skin feels smoother; redness calms.' },
+  { label: 'Day 10', at: 0.45, note: 'Skin feels smoother; redness calms.' },
   { label: 'Day 30', at: 1, note: 'Brighter, more even tone; dark circles fade.' },
 ]
 const dayIndex = (d) => (d < 0.2 ? 0 : d < 0.75 ? 1 : 2)
@@ -115,7 +115,7 @@ export default function BeforeAfter() {
     <section className="section ba" id="results">
       <div className="wrap ba-grid">
         <div className="ba-copy">
-          <h2 className="sec-title">Seven days to smoother. A month to brighter.</h2>
+          <h2 className="sec-title">Ten days to smoother. A month to brighter.</h2>
           <p className="lede">
             Drag across the photo to compare. Three sweeps of Zamora Milk with a cotton ball, every day, then rinse.
           </p>

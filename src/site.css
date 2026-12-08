@@ -430,3 +430,8 @@ p { margin: 0; }
 @keyframes mx-tag-a { 0%, 28% { opacity: 1; } 34%, 90% { opacity: 0; } 97%, 100% { opacity: 1; } }
 @keyframes mx-tag-b { 0%, 46% { opacity: 0; transform: translateY(4px); } 52%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
 @media (max-width: 980px) { .mx-grid { grid-template-columns: 1fr; } }
+
+.range-lines { display: grid; gap: 14px; }
+.range-lines .lede { padding-left: 16px; border-left: 2px solid var(--berry); }
+.range-lines .lede b { color: var(--ink); font-weight: 700; }
+

@@ -77,7 +77,7 @@ export const steps = [
 ]
 
 export const milestones = [
-  { when: '7 days', text: 'Skin feels noticeably smoother to the touch.' },
+  { when: '10 days', text: 'Skin feels noticeably smoother, with visible changes.' },
   { when: '1 month', text: 'Pigmentation spots and under-eye dark circles begin to fade; skin feels tighter, supple and hydrated.' },
   { when: 'Ongoing', text: 'Continuous use helps keep skin spotless, smooth, healthy and glowing — youthful for the long run.' },
 ]

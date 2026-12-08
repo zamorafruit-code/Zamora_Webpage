@@ -10,12 +10,12 @@ const CHAPTERS = [
   {
     r: [0.09, 0.26],
     title: <>Poured <em>pure.</em></>,
-    body: 'Fresh, natural milk, among the most nourishing in the world, is where every bottle begins.',
+    body: 'Zamora milk, an African donkey milk among the most nourishing in the world. Natural, all-in-one skin care is where every bottle begins.',
   },
   {
     r: [0.27, 0.48],
     title: <>Blended <em>smooth.</em></>,
-    body: 'Gently blended into a light face milk, rich in lactoferrin, omega 3 & 6, vitamins A, B1, C, D, E and natural retinol.',
+    body: 'Zamora milk and pure honey are gently blended into a light face milk, naturally rich in lactoferrin, amino acids, minerals, micro and macro nutrients (vitamins A, B1, C, D, E), antioxidants, omega 3 & 6 and retinol.',
   },
   {
     r: [0.5, 0.68],
@@ -30,7 +30,7 @@ const CHAPTERS = [
   {
     r: [0.88, 1.01], cta: true,
     title: <>Zamora<br /><em>Milk.</em></>,
-    body: 'Smoother skin in seven days. Brighter, more even skin in a month.',
+    body: 'Noticeably smoother skin, with visible changes in 10 days. Brighter and more even in a month.',
   },
 ]
 
