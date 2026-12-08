@@ -3,14 +3,14 @@ const PRODUCTS = [
   {
     id: 'milk',
     name: 'Zamora Milk',
-    line: 'A light face milk, applied with a cotton ball.',
-    points: ['Lactoferrin to keep pores clear', 'Natural retinol for fine lines and dark circles', 'Omega 3 & 6 to hold in moisture'],
+    line: 'A light face milk for your daily ritual, applied with a cotton ball.',
+    points: ['Cleanses and nourishes', 'Rebuilds and tightens with natural retinol', 'Hydrates for soft, supple, glowing skin'],
   },
   {
     id: 'cream',
-    name: 'Zamora Cream',
-    line: 'A fruit cream made from ripe soursop, worked smooth.',
-    points: ['Vitamin C for a brighter look', 'Antioxidants against everyday dullness', 'A soft cream that sinks in'],
+    name: 'Zamora Fruits Cream',
+    line: 'A soursop and avocado fruit mask, used twice a week.',
+    points: ['Helps stop hyperpigmentation', 'Glutathione and vitamin C for brighter, fairer skin', 'Antioxidants, carotenoids and fatty acids'],
   },
 ]
 
@@ -19,9 +19,11 @@ export default function Range() {
     <section className="section range" id="range">
       <div className="wrap">
         <div className="sec-head">
-          <h2 className="sec-title">Two elixirs. One daily ritual.</h2>
+          <h2 className="sec-title">Two elixirs. Daily, and twice a week.</h2>
           <p className="lede">
-            Use them on their own or together: Zamora Milk to cleanse and hydrate, Zamora Cream to brighten.
+            Zamora Milk to cleanse, nourish, rebuild, tighten and hydrate, for soft, supple and glowing skin.
+            <br />
+            Zamora Fruits Cream, a mask to stop hyperpigmentation for brighter, fairer skin.
           </p>
         </div>
         <div className="range-grid">

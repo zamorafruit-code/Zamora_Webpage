@@ -2,109 +2,105 @@ import { useEffect, useRef, useState } from 'react'
 
 // Sits under the product range, as the Zamora Milk detail: what changes in your 40s and 50s, what the milk does,
 // and a small looping "transformation" (simulated aging layer over one real photo, fading away).
-// Photo: Jatin Punia on Unsplash (Unsplash License).
-const PHOTO = 'https://images.unsplash.com/photo-1772544797306-42ffcda5c63b'
-const src = (w) => `${PHOTO}?w=${w}&h=${w}&fit=crop&crop=faces&auto=format&q=80`
-// source page: https://unsplash.com/photos/a-woman-with-dark-hair-and-brown-eyes-looks-forward-gSHdzsKoZmQ
+// Photo: Daniil Lobachev on Unsplash (Unsplash License), used uncropped (600 x 899 proportions).
+// source page: https://unsplash.com/photos/womans-face-with-black-hair-gPZ8vbwdV5A
+const PHOTO = 'https://images.unsplash.com/photo-1600349230078-13945eb9d51d'
+const src = (w) => `${PHOTO}?w=${w}&auto=format&q=80`
+const VB_W = 600, VB_H = 899
 
 // deterministic spots so the layer is identical on every visit
 function rng(seed) {
   return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
 }
 const r = rng(40)
-const zones = [[175, 300, 330, 120], [355, 470, 340, 120], [230, 420, 105, 70]] // cheeks, forehead: x0, x1, yc, h
-const SPOTS = Array.from({ length: 42 }, (_, i) => {
+const zones = [[75, 215, 520, 150], [365, 465, 525, 150], [175, 425, 170, 90]] // cheeks, forehead: x0, x1, yc, h
+const SPOTS = Array.from({ length: 46 }, (_, i) => {
   const [x0, x1, yc, h] = zones[i % 3]
   return [x0 + r() * (x1 - x0), yc - h / 2 + r() * h, r()]
 })
 
-// a crease = soft dark line with a faint highlight just below it, so it reads as depth, not ink
-function Crease({ d, w = 1.6, o = 0.5, id }) {
-  return (
-    <g>
-      <path d={d} fill="none" stroke="#fff3ea" strokeWidth={w * 0.9} strokeLinecap="round" opacity={o * 0.35} transform="translate(0 1.6)" filter={`url(#${id}-s)`} />
-      <path d={d} fill="none" stroke="#3d2419" strokeWidth={w} strokeLinecap="round" opacity={o} filter={`url(#${id}-s)`} />
-    </g>
-  )
+// a crease = soft dark line, blurred so it reads as a fold in the skin rather than ink
+function Crease({ d, w = 1.8, o = 0.45, id }) {
+  return <path d={d} fill="none" stroke="#3d2419" strokeWidth={w} strokeLinecap="round" opacity={o} filter={`url(#${id}-s)`} />
 }
 
-// viewBox matches the square face crop (600 x 600)
+// viewBox matches the photo's own proportions, so every mark sits on the same feature at any size
 function AgeLayer({ id }) {
   return (
     <>
-    <svg className="mx-age mx-age-dark" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg className="mx-age mx-age-dark" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
       <defs>
-        <filter id={`${id}-s`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.25" /></filter>
-        <filter id={`${id}-m`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.4" /></filter>
-        <filter id={`${id}-w`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14" /></filter>
+        <filter id={`${id}-s`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.3" /></filter>
+        <filter id={`${id}-m`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.6" /></filter>
+        <filter id={`${id}-w`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="16" /></filter>
         <filter id={`${id}-grain`}>
           <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" />
           <feColorMatrix values="0 0 0 0 0.3  0 0 0 0 0.2  0 0 0 0 0.15  0 0 0 0.5 0" />
         </filter>
-        <radialGradient id={`${id}-fg`} cx="0.53" cy="0.5" r="0.42"><stop offset="0.7" stopColor="#fff" /><stop offset="1" stopColor="#000" /></radialGradient>
-        <mask id={`${id}-face`}><rect width="600" height="600" fill={`url(#${id}-fg)`} /></mask>
+        <radialGradient id={`${id}-fg`} cx="0.47" cy="0.5" r="0.46"><stop offset="0.68" stopColor="#fff" /><stop offset="1" stopColor="#000" /></radialGradient>
+        <mask id={`${id}-face`}><rect width={VB_W} height={VB_H} fill={`url(#${id}-fg)`} /></mask>
       </defs>
 
       <g>
         {/* dullness and uneven tone */}
-        <rect width="600" height="600" fill="#7d6352" opacity="0.14" />
+        <rect width={VB_W} height={VB_H} fill="#7d6352" opacity="0.13" />
         <g mask={`url(#${id}-face)`}>
-          <rect x="150" y="80" width="340" height="460" filter={`url(#${id}-grain)`} opacity="0.45" />
+          <rect x="40" y="90" width="470" height="720" filter={`url(#${id}-grain)`} opacity="0.42" />
           {/* volume loss: hollow under the cheekbones, heavier jowls */}
-          <ellipse cx="215" cy="395" rx="40" ry="55" fill="#4a2c20" opacity="0.28" filter={`url(#${id}-w)`} />
-          <ellipse cx="425" cy="400" rx="38" ry="55" fill="#4a2c20" opacity="0.26" filter={`url(#${id}-w)`} />
-          <ellipse cx="240" cy="485" rx="45" ry="22" fill="#3d2419" opacity="0.32" filter={`url(#${id}-w)`} />
-          <ellipse cx="395" cy="485" rx="42" ry="22" fill="#3d2419" opacity="0.3" filter={`url(#${id}-w)`} />
+          <ellipse cx="130" cy="590" rx="48" ry="70" fill="#4a2c20" opacity="0.26" filter={`url(#${id}-w)`} />
+          <ellipse cx="440" cy="595" rx="42" ry="70" fill="#4a2c20" opacity="0.24" filter={`url(#${id}-w)`} />
+          <ellipse cx="170" cy="715" rx="52" ry="26" fill="#3d2419" opacity="0.3" filter={`url(#${id}-w)`} />
+          <ellipse cx="405" cy="715" rx="50" ry="26" fill="#3d2419" opacity="0.28" filter={`url(#${id}-w)`} />
           {/* dark circles and under-eye bags */}
-          <ellipse cx="245" cy="273" rx="50" ry="12" fill="#3a2222" opacity="0.36" filter={`url(#${id}-m)`} />
-          <ellipse cx="405" cy="281" rx="46" ry="12" fill="#3a2222" opacity="0.36" filter={`url(#${id}-m)`} />
+          <ellipse cx="152" cy="388" rx="68" ry="15" fill="#3a2222" opacity="0.36" filter={`url(#${id}-m)`} />
+          <ellipse cx="422" cy="395" rx="56" ry="15" fill="#3a2222" opacity="0.36" filter={`url(#${id}-m)`} />
           {/* pigmentation and sun spots */}
           {SPOTS.map(([x, y, k], i) => (
-            <circle key={i} cx={x} cy={y} r={2 + k * 4} fill="#4a2a1c" opacity={0.18 + k * 0.25} filter={`url(#${id}-m)`} />
+            <circle key={i} cx={x} cy={y} r={2 + k * 4.5} fill="#4a2a1c" opacity={0.16 + k * 0.24} filter={`url(#${id}-m)`} />
           ))}
         </g>
-        {/* forehead lines */}
-        <Crease id={id} d="M246 124 C 285 114, 345 114, 398 120" o={0.42} />
-        <Crease id={id} d="M240 145 C 285 135, 350 135, 408 142" o={0.48} />
-        <Crease id={id} d="M262 165 C 300 158, 340 158, 392 163" o={0.4} />
+        {/* forehead lines, gently arched */}
+        <Crease id={id} d="M190 168 C 240 156, 340 154, 405 164" o={0.38} />
+        <Crease id={id} d="M175 194 C 235 181, 345 180, 420 191" o={0.44} />
+        <Crease id={id} d="M195 220 C 245 209, 335 208, 400 218" o={0.36} />
         {/* frown lines */}
-        <Crease id={id} d="M318 198 C 316 210, 316 222, 319 236" o={0.5} w={1.4} />
-        <Crease id={id} d="M338 200 C 340 212, 340 224, 337 238" o={0.45} w={1.4} />
+        <Crease id={id} d="M276 262 C 274 276, 275 290, 279 304" o={0.46} w={1.5} />
+        <Crease id={id} d="M302 264 C 305 278, 305 292, 301 306" o={0.42} w={1.5} />
         {/* tear troughs */}
-        <Crease id={id} d="M210 270 C 228 290, 262 296, 292 280" o={0.5} />
-        <Crease id={id} d="M372 285 C 392 302, 425 304, 445 286" o={0.5} />
+        <Crease id={id} d="M95 378 C 120 404, 175 412, 222 388" o={0.46} />
+        <Crease id={id} d="M368 392 C 392 412, 440 414, 468 394" o={0.46} />
         {/* crow's feet */}
-        <Crease id={id} d="M196 248 L 168 236" o={0.42} w={1.2} />
-        <Crease id={id} d="M195 254 L 164 255" o={0.42} w={1.2} />
-        <Crease id={id} d="M198 260 L 170 274" o={0.38} w={1.2} />
-        <Crease id={id} d="M442 262 L 470 250" o={0.42} w={1.2} />
-        <Crease id={id} d="M444 268 L 474 270" o={0.42} w={1.2} />
-        <Crease id={id} d="M441 275 L 466 290" o={0.38} w={1.2} />
+        <Crease id={id} d="M80 346 L 46 332" o={0.4} w={1.3} />
+        <Crease id={id} d="M78 354 L 40 356" o={0.4} w={1.3} />
+        <Crease id={id} d="M82 362 L 48 378" o={0.36} w={1.3} />
+        <Crease id={id} d="M474 356 L 506 342" o={0.38} w={1.3} />
+        <Crease id={id} d="M476 364 L 510 366" o={0.38} w={1.3} />
+        <Crease id={id} d="M474 372 L 503 388" o={0.34} w={1.3} />
         {/* nasolabial folds: wide shadow plus a crease */}
-        <path d="M284 352 C 266 380, 258 410, 258 448" fill="none" stroke="#3d2419" strokeWidth="14" opacity="0.2" filter={`url(#${id}-w)`} />
-        <path d="M362 356 C 380 382, 388 412, 384 450" fill="none" stroke="#3d2419" strokeWidth="14" opacity="0.2" filter={`url(#${id}-w)`} />
-        <Crease id={id} d="M284 352 C 266 380, 258 410, 258 448" o={0.5} w={2} />
-        <Crease id={id} d="M362 356 C 380 382, 388 412, 384 450" o={0.5} w={2} />
+        <path d="M234 538 C 212 570, 202 610, 202 655" fill="none" stroke="#3d2419" strokeWidth="16" opacity="0.2" filter={`url(#${id}-w)`} />
+        <path d="M344 542 C 368 574, 378 612, 376 656" fill="none" stroke="#3d2419" strokeWidth="16" opacity="0.2" filter={`url(#${id}-w)`} />
+        <Crease id={id} d="M234 538 C 212 570, 202 610, 202 655" o={0.46} w={2.2} />
+        <Crease id={id} d="M344 542 C 368 574, 378 612, 376 656" o={0.46} w={2.2} />
         {/* marionette lines and lip lines */}
-        <Crease id={id} d="M259 436 C 257 446, 256 456, 257 466" o={0.36} />
-        <Crease id={id} d="M372 436 C 374 446, 375 456, 374 466" o={0.36} />
-        <Crease id={id} d="M300 398 L 297 388" o={0.3} w={1} />
-        <Crease id={id} d="M322 396 L 322 386" o={0.3} w={1} />
-        <Crease id={id} d="M342 398 L 346 389" o={0.3} w={1} />
+        <Crease id={id} d="M212 648 C 209 660, 207 674, 208 690" o={0.34} />
+        <Crease id={id} d="M368 648 C 371 660, 373 674, 372 690" o={0.34} />
+        <Crease id={id} d="M262 600 L 259 588" o={0.28} w={1.1} />
+        <Crease id={id} d="M290 598 L 290 586" o={0.28} w={1.1} />
+        <Crease id={id} d="M318 600 L 322 588" o={0.28} w={1.1} />
         {/* neck lines */}
-        <Crease id={id} d="M262 560 C 300 570, 350 570, 388 559" o={0.24} w={2} />
-        <Crease id={id} d="M268 584 C 305 593, 348 593, 384 583" o={0.2} w={2} />
+        <Crease id={id} d="M225 832 C 270 842, 340 842, 395 830" o={0.22} w={2} />
+        <Crease id={id} d="M232 862 C 275 871, 335 871, 388 860" o={0.18} w={2} />
       </g>
     </svg>
-    <svg className="mx-age mx-age-light" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      {/* a few greys at the hairline (normal blend, so they stay light) */}
+    <svg className="mx-age mx-age-light" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {/* a few greys at the hairline and sides (normal blend, so they stay light) */}
       <g fill="none" stroke="#d9d4cf" strokeLinecap="round" opacity="0.55">
-        <path d="M250 40 C 230 70, 215 100, 205 150" strokeWidth="1.2" />
-        <path d="M290 30 C 270 60, 250 80, 235 110" strokeWidth="1" />
-        <path d="M380 35 C 410 60, 440 100, 452 150" strokeWidth="1.2" />
-        <path d="M340 28 C 370 50, 395 70, 415 100" strokeWidth="1" />
-        <path d="M150 140 C 135 200, 120 260, 110 330" strokeWidth="1.1" />
-        <path d="M470 160 C 485 220, 492 270, 496 330" strokeWidth="1" />
+        <path d="M250 18 C 215 45, 175 80, 140 130" strokeWidth="1.2" />
+        <path d="M330 14 C 370 40, 410 80, 440 140" strokeWidth="1.2" />
+        <path d="M290 8 C 260 30, 230 55, 205 85" strokeWidth="1" />
+        <path d="M60 160 C 45 230, 35 300, 30 380" strokeWidth="1.1" />
+        <path d="M505 190 C 525 260, 540 330, 550 420" strokeWidth="1.1" />
+        <path d="M520 450 C 530 520, 535 590, 530 660" strokeWidth="1" />
       </g>
     </svg>
     </>
@@ -151,7 +147,7 @@ export default function MilkAges() {
 
         <figure className="mx-figure">
           <div className={`mx-card${running ? ' is-on' : ''}`} ref={card}>
-            <img src={src(720)} srcSet={`${src(480)} 480w, ${src(720)} 720w, ${src(1000)} 1000w`} sizes="(max-width: 980px) 80vw, 380px" alt="A woman's face shown first with simulated signs of aging, then with smoother, brighter skin" loading="lazy" decoding="async" />
+            <img src={src(760)} srcSet={`${src(480)} 480w, ${src(760)} 760w, ${src(1100)} 1100w`} sizes="(max-width: 980px) 80vw, 380px" alt="A woman's face shown first with simulated signs of aging, then with smoother, brighter skin" loading="lazy" decoding="async" />
             <div className="mx-aged"><AgeLayer id="mxa" /></div>
             <div className="mx-glow" />
             <div className="mx-scan" />

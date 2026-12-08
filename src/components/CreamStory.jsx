@@ -4,33 +4,33 @@ import { buildSoursopScene } from '../three/soursopScene.js'
 const CHAPTERS = [
   {
     r: [0, 0.075], hero: true, play: true,
-    title: <>Zamora<br /><em>Cream</em></>,
-    body: 'Ripe fruit, cut fresh and worked into a cream. Scroll to watch a jar come together.',
+    title: <>Zamora<br /><em>Fruits Cream</em></>,
+    body: 'Soursop and avocado, cut fresh and worked into a fruit mask. Scroll to watch a jar come together.',
   },
   {
     r: [0.09, 0.27],
     title: <>Picked <em>ripe.</em></>,
-    body: 'Under its soft green spines, the fruit hides a cool, creamy white flesh, naturally rich in vitamin C.',
+    body: 'Under its soft green spines, soursop hides a cool, creamy white flesh, naturally rich in vitamin C. Avocado is one of the best sources of glutathione, amino acids, antioxidants, carotenoids and fatty acids.',
   },
   {
     r: [0.29, 0.44],
     title: <>Cut <em>open.</em></>,
-    body: 'One clean cut and the halves fall open: fragrant cream-white flesh and glossy black seeds.',
+    body: 'One clean cut and the soursop falls open: fragrant, cream-white flesh and glossy black seeds, picked out by hand so only the fruit goes in.',
   },
   {
     r: [0.46, 0.645],
     title: <>Ground to<br /><em>a cream.</em></>,
-    body: 'The flesh is worked smooth in stone, with antioxidants that help tired, dull skin look brighter.',
+    body: 'Soursop flesh and ripe avocado are ground together in stone into a rich mask, carrying vitamin C, glutathione and antioxidants for dull, uneven skin.',
   },
   {
     r: [0.665, 0.84],
     title: <>Into <em>the jar.</em></>,
-    body: 'A soft cream, coiled into frosted glass and sealed under the lid.',
+    body: 'The fruit cream is coiled into frosted glass and sealed under the lid, ready for your twice-a-week mask.',
   },
   {
     r: [0.86, 1.01], cta: true,
-    title: <>Zamora<br /><em>Cream.</em></>,
-    body: 'A fruit cream for brighter, softer-looking skin.',
+    title: <>Zamora<br /><em>Fruits Cream.</em></>,
+    body: 'A fruit mask for fair, brighter and softer-looking skin.',
   },
 ]
 
@@ -46,7 +46,7 @@ export default function CreamStory() {
   return (
     <ProductStory
       id="cream"
-      label="How Zamora Cream is made"
+      label="How Zamora Fruits Cream is made"
       tone="cream"
       chapters={CHAPTERS}
       steps={STEPS}

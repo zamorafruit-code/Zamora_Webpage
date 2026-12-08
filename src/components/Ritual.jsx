@@ -7,7 +7,7 @@ export default function Ritual() {
         <div>
           <h2 className="sec-title">Twenty minutes, once a day.</h2>
           <p className="lede" style={{ marginTop: 20 }}>
-            Three light layers of Zamora Milk with a cotton ball, a short rest, then rinse. That is the whole routine.
+            Three light layers of Zamora Milk with a cotton ball, a short rest, then rinse. Twice a week, add a Zamora Fruits Cream mask.
           </p>
           <ol className="steps">
             {steps.map((s, i) => (

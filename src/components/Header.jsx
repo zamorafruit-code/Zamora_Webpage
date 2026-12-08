@@ -25,7 +25,7 @@ export default function Header() {
         </a>
         <nav className="nav" aria-label="Main">
           <a href="#milk">Zamora Milk</a>
-          <a href="#cream">Zamora Cream</a>
+          <a href="#cream">Fruits Cream</a>
           <a href="#results">Results</a>
           <a href="#ritual">Ritual</a>
           <a href="#visit">Visit</a>
