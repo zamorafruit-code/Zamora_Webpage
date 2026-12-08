@@ -20,7 +20,9 @@ const CAP_OUT = 0.018 // exits are shorter, and all parts leave together
 // chrome: where captions, steps, bar and buttons live (defaults to the stage).
 // register: only one panel per section should drive auto-play.
 const PANEL_ASPECT = 1.75 // scenes were framed for this aspect; narrower panels widen the fov to keep it all in view
-export function createStory({ section, stage, chapters, steps, build, chrome = stage, panel = false, register = true }) {
+// progress: optional () => 0..1 that replaces scroll position (used by the video-style player).
+// active: optional () => bool; while false the scene does not render.
+export function createStory({ section, stage, chapters, steps, build, chrome = stage, panel = false, register = true, progress = null, active = null }) {
   let disposed = false
   let raf = 0
   const cleanups = []
@@ -182,6 +184,7 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
 
     /* ---------- progress + visibility ---------- */
     const getP = () => {
+      if (progress) return clamp(progress(), 0, 1)
       const r = section.getBoundingClientRect()
       const total = r.height - H
       return total > 0 ? clamp(-r.top / total, 0, 1) : 0
@@ -256,7 +259,7 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
 
     /* ---------- loop ---------- */
     const camTarget = new THREE.Vector3()
-    let p = 0, t = 0, last = performance.now(), frames = 0, acc = 0
+    let p = 0, t = 0, last = performance.now(), frames = 0, acc = 0, wasIdle = false
     renderer.compile(scene, camera)
     const loop = (now) => {
       if (disposed) return
@@ -264,6 +267,8 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
       const dt = Math.min(0.05, (now - last) / 1000)
       last = now
       if (!visible || document.hidden) return
+      if (active && !active()) { wasIdle = true; return }
+      if (wasIdle) { wasIdle = false; snap = true }
       try {
         t += dt
         if (auto) stepAuto(dt)

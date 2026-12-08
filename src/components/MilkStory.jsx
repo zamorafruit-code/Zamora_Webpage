@@ -4,7 +4,7 @@ export const CHAPTERS = [
   {
     r: [0, 0.075], hero: true, play: true,
     title: <>Zamora <br /><em>Milk</em></>,
-    body: 'The milk Cleopatra bathed in, made for your face. Scroll to watch a bottle come together.',
+    body: 'The milk Cleopatra bathed in, made for your face. Watch a bottle come together.',
   },
   {
     r: [0.09, 0.26],

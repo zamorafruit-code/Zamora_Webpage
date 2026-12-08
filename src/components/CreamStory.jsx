@@ -4,7 +4,7 @@ export const CHAPTERS = [
   {
     r: [0, 0.075], hero: true, play: true,
     title: <>Zamora <br /><em>Fruits Cream</em></>,
-    body: 'Soursop and avocado, cut fresh and worked into a fruit mask. Scroll to watch a jar come together.',
+    body: 'Soursop and avocado, cut fresh and worked into a fruit mask. Watch a jar come together.',
   },
   {
     r: [0.09, 0.27],

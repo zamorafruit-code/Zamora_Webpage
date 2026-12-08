@@ -1,5 +1,5 @@
 import Header from './components/Header.jsx'
-import DualStory from './components/DualStory.jsx'
+import StoryPlayer from './components/StoryPlayer.jsx'
 import Range from './components/Range.jsx'
 import ProductIntro from './components/ProductIntro.jsx'
 import Ingredients from './components/Ingredients.jsx'
@@ -29,8 +29,8 @@ export default function App() {
     <div id="top">
       <Header />
       <main>
-        {/* both products made side by side, driven by one scroll */}
-        <DualStory />
+        {/* how both are made, as one video: Fruits Cream first, then Milk */}
+        <StoryPlayer />
         <Range />
 
         {/* Zamora Milk: everything from here to the next product is about the milk */}
