@@ -374,7 +374,7 @@ p { margin: 0; }
 .mx-copy b { color: var(--berry); font-weight: 700; }
 .mx-copy b.mx-brand { color: var(--ink); }
 .mx-figure { margin: 0; justify-self: center; width: min(100%, 360px); }
-.mx-card { position: relative; aspect-ratio: 460 / 575; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
+.mx-card { position: relative; aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
 .mx-card img, .mx-renew, .mx-aged, .mx-glow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mx-card img { object-fit: cover; }
 .mx-aged {

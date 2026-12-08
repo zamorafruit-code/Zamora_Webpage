@@ -1,64 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 
 // Sits under the product range, as the Zamora Milk detail: what changes in your 40s and 50s, what the milk does,
-// and a small looping "transformation": one real photo of a middle-aged woman, then the same photo with the skin
-// gently smoothed and brightened (eyes, brows, lips and hair untouched) wiping in from the top.
-// Photo: Davide Aracri on Unsplash (Unsplash License). Source page: https://unsplash.com/photos/a-woman-with-dark-hair-0NDVW4wO1Ms
-const PHOTO = 'https://images.unsplash.com/photo-1652226825940-46ad2a55d132'
-const src = (w) => `${PHOTO}?w=${w}&auto=format&q=80`
-// The photo is 600 x 900 in these units; the card shows a head-and-shoulders crop of it.
-const IMG_W = 600, IMG_H = 900
-const CROP = { x: 70, y: 150, w: 460, h: 575 }
-const PHOTO_STYLE = {
-  position: 'absolute',
-  width: `${(IMG_W / CROP.w) * 100}%`,
-  height: `${(IMG_H / CROP.h) * 100}%`,
-  left: `${(-CROP.x / CROP.w) * 100}%`,
-  top: `${(-CROP.y / CROP.h) * 100}%`,
-  maxWidth: 'none',
-}
-
-// The "after" layer: the same photo, softened and lifted only where there is skin.
-function RenewLayer({ id }) {
-  return (
-    <svg className="mx-renew" viewBox={`${CROP.x} ${CROP.y} ${CROP.w} ${CROP.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <defs>
-        <filter id={`${id}-soft`} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-          {/* smooth fine lines */}
-          <feGaussianBlur in="SourceGraphic" stdDeviation="1.8" result="b" />
-          {/* lift shadows a touch and warm the tone: brighter, more even */}
-          <feComponentTransfer in="b" result="c">
-            <feFuncR type="gamma" amplitude="1.05" exponent="0.87" offset="0.015" />
-            <feFuncG type="gamma" amplitude="1.04" exponent="0.89" offset="0.012" />
-            <feFuncB type="gamma" amplitude="1.02" exponent="0.9" offset="0.01" />
-          </feComponentTransfer>
-          {/* a whisper of grain so it reads as skin, not plastic */}
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="7" result="n" />
-          <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.5  0 0 0 0 0.45  0 0 0 0 0.4  0 0 0 0.06 0" result="g" />
-          <feMerge><feMergeNode in="c" /><feMergeNode in="g" /></feMerge>
-        </filter>
-        <filter id={`${id}-feather`} x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9" /></filter>
-        <filter id={`${id}-feather-s`} x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" /></filter>
-        <mask id={`${id}-skin`} maskUnits="userSpaceOnUse" x="0" y="0" width={IMG_W} height={IMG_H}>
-          <rect width={IMG_W} height={IMG_H} fill="#000" />
-          {/* face and neck */}
-          <ellipse cx="290" cy="392" rx="104" ry="142" fill="#fff" filter={`url(#${id}-feather)`} />
-          <ellipse cx="288" cy="585" rx="62" ry="45" fill="#fff" opacity="0.8" filter={`url(#${id}-feather)`} />
-          {/* keep these sharp */}
-          <g fill="#000" filter={`url(#${id}-feather-s)`}>
-            <ellipse cx="237" cy="349" rx="27" ry="10" />
-            <ellipse cx="343" cy="351" rx="27" ry="10" />
-            <ellipse cx="234" cy="326" rx="36" ry="7" />
-            <ellipse cx="346" cy="328" rx="36" ry="7" />
-            <ellipse cx="290" cy="412" rx="24" ry="8" />
-            <ellipse cx="290" cy="455" rx="46" ry="13" />
-          </g>
-        </mask>
-      </defs>
-      <image href={src(760)} width={IMG_W} height={IMG_H} preserveAspectRatio="none" filter={`url(#${id}-soft)`} mask={`url(#${id}-skin)`} />
-    </svg>
-  )
-}
+// and a small looping "transformation" of one woman: before, then after, wiping in from the top.
+// The image is a single AI-generated pair (made with Canva): the same woman twice, side by side.
+// Left half = before, right half = after. Each half is square (the file is 2880 x 1440).
+const PAIR = '/images/face-pair.jpg'
+const HALF = { position: 'absolute', top: 0, height: '100%', width: '200%', maxWidth: 'none', objectFit: 'cover' }
 
 export default function MilkAges() {
   const card = useRef(null)
@@ -100,8 +47,8 @@ export default function MilkAges() {
 
         <figure className="mx-figure">
           <div className={`mx-card${running ? ' is-on' : ''}`} ref={card}>
-            <img src={src(760)} srcSet={`${src(480)} 480w, ${src(760)} 760w, ${src(1100)} 1100w`} sizes="(max-width: 980px) 100vw, 480px" style={PHOTO_STYLE} alt="A middle-aged woman's face, then the same face with smoother, brighter-looking skin" loading="lazy" decoding="async" />
-            <div className="mx-aged"><RenewLayer id="mxr" /></div>
+            <img src={PAIR} style={{ ...HALF, left: 0 }} alt="A woman in her late 40s, then the same woman with smoother, brighter-looking skin" loading="lazy" decoding="async" />
+            <div className="mx-aged"><img src={PAIR} style={{ ...HALF, left: '-100%' }} alt="" aria-hidden="true" loading="lazy" decoding="async" /></div>
             <div className="mx-glow" />
             <div className="mx-scan" />
             <span className="mx-tag mx-tag-a">Before</span>

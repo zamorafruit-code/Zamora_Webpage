@@ -160,7 +160,7 @@ export default function BeforeAfter() {
               step="0.5"
               value={pos}
               aria-label="Compare before and after"
-              onChange={(e) => { stop(); setPos(Number(e.target.value)); if (day < 0.05) setDay(1) }}
+              onChange={(e) => { stop(); setPos(Number(e.target.value)) }} // moving the divider never changes the chosen day
             />
           </div>
           <figcaption>
