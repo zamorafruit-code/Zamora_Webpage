@@ -8,12 +8,12 @@ import { buildSoursopScene } from '../three/soursopScene.js'
 import { CHAPTERS as MILK_CH, STEPS as MILK_STEPS } from './MilkStory.jsx'
 import { CHAPTERS as CREAM_CH, STEPS as CREAM_STEPS } from './CreamStory.jsx'
 
-// "How it's made" as one video: the Fruits Cream film plays first, then Zamora Milk, then it loops.
+// "How it's made" as one video: the Zamora Milk film plays first, then Fruits Cream, then it loops.
 // Time drives the 3D scenes instead of scroll; only the clip on screen renders.
 const SECONDS = 32 // length of each clip
 const CLIPS = [
-  { id: 'cream', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
   { id: 'milk', tone: 'milk', name: 'Zamora Milk', chapters: MILK_CH, steps: MILK_STEPS, build: buildMilkScene },
+  { id: 'cream', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
 ]
 const TOTAL = SECONDS * CLIPS.length
 const clipAt = (time) => Math.min(CLIPS.length - 1, Math.floor(time / SECONDS))
@@ -136,7 +136,7 @@ export default function StoryPlayer() {
 
   const clip = CLIPS[current]
   return (
-    <section className="vp" id="made" ref={sectionRef} aria-label="How Zamora Fruits Cream and Zamora Milk are made">
+    <section className="vp" id="made" ref={sectionRef} aria-label="How Zamora Milk and Zamora Fruits Cream are made">
       {/* the film fills the screen below the header; controls sit on top of it like a video player */}
       <div className="vp-frame" data-current={current}>
         {CLIPS.map((c, i) => <Clip key={c.id} clip={c} index={i} section={sectionRef} timeRef={timeRef} />)}

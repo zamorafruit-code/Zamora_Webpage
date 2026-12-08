@@ -66,7 +66,8 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
     const frameCamera = () => {
       camera.aspect = W / H
       // captions sit on the left on desktop and at the bottom on phones
-      if (panel) camera.clearViewOffset()
+      if (panel && W <= 820) camera.setViewOffset(W, H, 0, H * 0.2, W, H) // phones: lift the scene above the captions
+      else if (panel) camera.clearViewOffset()
       else if (W > 820) camera.setViewOffset(W, H, -W * 0.13, 0, W, H)
       else camera.setViewOffset(W, H, 0, H * 0.15, W, H)
       camera.updateProjectionMatrix()
@@ -289,7 +290,7 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
         let fov = c[6]
         const aspect = W / H
         if (panel && aspect < PANEL_ASPECT) {
-          fov = Math.min(62, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (PANEL_ASPECT / aspect)) * 180) / Math.PI)
+          fov = Math.min(W <= 820 ? 72 : 62, (2 * Math.atan(Math.tan((fov * Math.PI) / 360) * (PANEL_ASPECT / aspect)) * 180) / Math.PI)
         }
         if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix() }
         story.update(p, dt, t, quiet)

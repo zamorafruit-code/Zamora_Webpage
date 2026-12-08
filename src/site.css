@@ -374,13 +374,12 @@ p { margin: 0; }
 .mx-copy b { color: var(--berry); font-weight: 700; }
 .mx-copy b.mx-brand { color: var(--ink); }
 .mx-figure { margin: 0; justify-self: center; width: min(100%, 360px); }
-.mx-card { position: relative; aspect-ratio: 600 / 899; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
-.mx-card img, .mx-age, .mx-aged, .mx-glow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mx-card { position: relative; aspect-ratio: 460 / 575; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
+.mx-card img, .mx-renew, .mx-aged, .mx-glow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mx-card img { object-fit: cover; }
-.mx-age-dark { mix-blend-mode: multiply; }
 .mx-aged {
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, transparent 42%, #000 58%, #000 100%);
-  mask-image: linear-gradient(180deg, transparent 0%, transparent 42%, #000 58%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
   -webkit-mask-size: 100% 300%; mask-size: 100% 300%;
   -webkit-mask-position: 0 100%; mask-position: 0 100%;
   animation: mx-wipe 8s var(--ease-in-out) infinite paused;
@@ -414,7 +413,7 @@ p { margin: 0; }
 .mx-figure figcaption { margin-top: 12px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
 .mx-figure figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
-/* 8s loop: hold aged, a band of light sweeps down wiping it away, hold the fresh skin, quick fade back */
+/* 8s loop: hold the real photo, a band of light sweeps down revealing smoother, brighter skin, hold, quick fade back */
 @keyframes mx-wipe {
   0%, 28% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
   50%, 84% { -webkit-mask-position: 0 0%; mask-position: 0 0%; }
@@ -538,7 +537,7 @@ p { margin: 0; }
 /* ---------- How it's made: one full-screen film, Fruits Cream then Milk ---------- */
 .vp { position: relative; scroll-margin-top: var(--header); }
 /* fills the screen under the fixed header, edge to edge, so it reads as part of the page */
-.vp-frame { position: relative; width: 100%; height: calc(100svh - var(--header)); min-height: 520px; margin-top: var(--header); overflow: hidden; isolation: isolate; background: #efe6dc; }
+.vp-frame { position: relative; width: 100%; height: calc(100svh - var(--header)); min-height: 520px; overflow: hidden; isolation: isolate; background: #efe6dc; }
 .vp-clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--ease-out), visibility 0s 700ms; }
 .vp-frame[data-current="0"] .vp-clip[data-clip="0"], .vp-frame[data-current="1"] .vp-clip[data-clip="1"] { opacity: 1; visibility: visible; transition: opacity 700ms var(--ease-out); }
 .vp-stage { position: absolute; inset: 0; }
@@ -594,4 +593,25 @@ p { margin: 0; }
   .vp-tracks { min-width: 0; gap: 10px; }
   .vp-label { font-size: 10.5px; letter-spacing: 0.04em; }
   .vp-more { width: 100%; font-size: 13.5px; }
+}
+
+/* ---------- phones ---------- */
+.menu-btn { display: none; }
+.menu-panel { display: none; }
+@media (max-width: 820px) {
+  .menu-btn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--line); background: var(--milk); color: var(--ink); cursor: pointer; padding: 0; }
+  .menu-btn svg { width: 18px; height: 18px; }
+  .menu-panel { display: block; position: absolute; top: 100%; left: 0; right: 0; background: rgba(248, 243, 236, 0.98); border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px -20px rgba(40, 25, 20, 0.3); padding: 6px 0 14px; opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), visibility 0s 180ms; }
+  .menu-panel.open { opacity: 1; visibility: visible; transform: none; transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+  .menu-panel a { display: block; padding: 14px 24px; font-size: 17px; font-weight: 500; color: var(--ink); text-decoration: none; border-top: 1px solid var(--line); }
+  .menu-panel a:first-child { border-top: 0; }
+  .film-btn { left: auto; right: 12px; bottom: auto; top: 12px; height: 36px; padding: 0 14px 0 11px; font-size: 12.5px; }
+  .film-card { border-radius: 18px; }
+}
+@media (max-width: 560px) {
+  .section { padding-block: 64px; }
+  .pd-intro { padding-block: 56px; }
+  .contact { padding-block: 64px 32px; }
+  .site-header .wrap { gap: 10px; }
+  .nav .btn { height: 42px; font-size: 14px; }
 }
