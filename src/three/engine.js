@@ -7,8 +7,11 @@ import { easeOut } from './motion.js'
 import { registerStory, notifyPlaying, playNextAfter } from '../autoplay.js'
 import { initialQuality, getQuality, setQuality, isManual, onQuality } from './prefs.js'
 
+// Sharpness (pixel ratio) stays high on every tier — a blurry canvas is the thing the eye
+// reads as "poor quality". The tiers differ by shadow-map size, which is the real GPU cost,
+// so the fps safety valve trims soft shadows rather than making the whole image blurry.
 const PRESETS = {
-  smooth: { pr: (d) => Math.min(d, 1.25), shadow: 1024 },
+  smooth: { pr: (d) => Math.min(d, 2), shadow: 1024 },
   high: { pr: (d) => Math.min(d, 2), shadow: 2048 },
   ultra: { pr: (d) => Math.min(Math.max(d, 2), 2.5), shadow: 4096 },
 }
@@ -48,8 +51,13 @@ export function createStory({ section, stage, chapters, steps, build, chrome = s
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
     cleanups.push(() => { renderer.dispose(); renderer.forceContextLoss() })
     renderer.setClearColor(0x000000, 0)
-    renderer.toneMapping = THREE.ACESFilmicToneMapping
-    renderer.toneMappingExposure = 1.12
+    // Colour grade. ACESFilmic desaturated these pale milk/cream pastels into a flat, washed-out
+    // grey, so we use Linear: it keeps full saturation and contrast (the product "pops"), and the
+    // trimmed exposure stops the bright highlights from blowing out to white.
+    // To retune in one place: punchier → lower exposure (e.g. 0.85); brighter → raise it (e.g. 1.05);
+    // softer/filmic again → THREE.AgXToneMapping with exposure ~1.1.
+    renderer.toneMapping = THREE.LinearToneMapping
+    renderer.toneMappingExposure = 0.95
     renderer.shadowMap.enabled = true
     renderer.shadowMap.type = THREE.PCFSoftShadowMap
     renderer.localClippingEnabled = true

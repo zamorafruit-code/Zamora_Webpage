@@ -11,6 +11,25 @@ npm run dev
 
 Open the printed `http://localhost:5173` URL.
 
+## Routes
+
+The site is one React app with client-side routing (`react-router-dom`):
+
+| URL | Shows |
+| --- | --- |
+| `/` | Brand homepage — both products as one story |
+| `/products/milk` | Zamora Milk only (film, benefits, ritual) + a small Fruits Cream cross-link |
+| `/products/cream` | Zamora Fruits Cream only + a small Zamora Milk cross-link |
+| `/contact` | Shared contact page |
+
+Point an advertisement straight at a product page; query strings pass through untouched, e.g.
+`/products/cream?utm_source=google&utm_medium=cpc&utm_campaign=cream`.
+Per-product `<title>`/meta description are set in [src/products.js](src/products.js).
+
+**Deployment:** these are real paths, so the host must serve `index.html` for unknown
+routes (SPA fallback). Netlify: a `/* -> /index.html 200` rewrite. Vercel/Cloudflare: SPA
+rewrite. `vite dev` and `vite preview` already do this.
+
 ## Build for production
 
 ```bash

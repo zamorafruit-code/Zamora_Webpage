@@ -5,7 +5,7 @@ export default function Ritual() {
     <section className="section" id="ritual">
       <div className="wrap ritual">
         <div>
-          <h2 className="sec-title">Twenty minutes, once a day.</h2>
+          <h2 className="sec-title">Twenty minutes, <em>once a day.</em></h2>
           <p className="lede" style={{ marginTop: 20 }}>
             Three light layers of Zamora Milk with a cotton ball, a short rest, then rinse. Twice a week, add a Zamora Fruits Cream mask.
           </p>

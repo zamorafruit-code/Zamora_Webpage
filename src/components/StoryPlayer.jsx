@@ -1,24 +1,23 @@
 import { useEffect, useRef, useState } from 'react'
 import { LogoMark } from './Logo.jsx'
 import { createStory } from '../three/engine.js'
-import { QUALITIES, getQuality, setQuality, onQuality } from '../three/prefs.js'
 import { registerStory, notifyPlaying } from '../autoplay.js'
 import { buildMilkScene } from '../three/milkScene.js'
 import { buildSoursopScene } from '../three/soursopScene.js'
 import { CHAPTERS as MILK_CH, STEPS as MILK_STEPS } from './MilkStory.jsx'
 import { CHAPTERS as CREAM_CH, STEPS as CREAM_STEPS } from './CreamStory.jsx'
 
-// "How it's made" as one video: the Zamora Milk film plays first, then Fruits Cream, then it loops.
-// Time drives the 3D scenes instead of scroll; only the clip on screen renders.
-const SECONDS = 32 // length of each clip
+// "How it's made": the film on screen plays and loops on its own. The viewer slides
+// sideways (swipe / horizontal scroll / arrows) to reach the next product — nothing
+// auto-advances from one product to the other. Time drives the 3D scene; only the clip
+// on screen renders.
+const SECONDS = 32 // one clip loops over this many seconds
 const CLIPS = [
   { id: 'milk', tone: 'milk', name: 'Zamora Milk', chapters: MILK_CH, steps: MILK_STEPS, build: buildMilkScene },
   { id: 'cream', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
 ]
-const TOTAL = SECONDS * CLIPS.length
-const clipAt = (time) => Math.min(CLIPS.length - 1, Math.floor(time / SECONDS))
 
-function Clip({ clip, index, section, timeRef }) {
+function Clip({ clip, index, currentRef, timeRef, section }) {
   const layerRef = useRef(null)
   const stageRef = useRef(null)
 
@@ -33,10 +32,11 @@ function Clip({ clip, index, section, timeRef }) {
       build: clip.build,
       panel: true,
       register: false,
-      progress: () => (timeRef.current - index * SECONDS) / SECONDS,
-      active: () => clipAt(timeRef.current) === index,
+      // each clip owns a local 0..1 progress that loops; only the clip on screen is active
+      progress: () => timeRef.current / SECONDS,
+      active: () => currentRef.current === index,
     })
-  }, [clip, index, section, timeRef])
+  }, [clip, index, currentRef, timeRef, section])
 
   return (
     <div className={`vp-clip story-${clip.tone}`} id={clip.id} ref={layerRef} data-clip={index}>
@@ -58,16 +58,22 @@ function Clip({ clip, index, section, timeRef }) {
   )
 }
 
-export default function StoryPlayer() {
+export default function StoryPlayer({ only } = {}) {
+  // Homepage shows both films (slide between them); a product page passes only="milk"|"cream".
+  const clips = only ? CLIPS.filter((c) => c.id === only) : CLIPS
+  const single = clips.length === 1
+
   const sectionRef = useRef(null)
-  const timeRef = useRef(0)
+  const frameRef = useRef(null)
+  const timeRef = useRef(0) // local time of the clip on screen, 0..SECONDS, loops
   const fillRefs = useRef([])
-  const [playing, setPlaying] = useState(false)
+  const currentRef = useRef(0)
   const [current, setCurrent] = useState(0)
-  const [quality, setQ] = useState(getQuality())
-  const playingRef = useRef(false)
+  // start playing right away (like a muted video), unless the visitor prefers reduced motion
+  const autoStart = typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const [playing, setPlaying] = useState(autoStart)
+  const playingRef = useRef(autoStart)
   const userPaused = useRef(false)
-  useEffect(() => onQuality(setQ), [])
 
   const apiRef = useRef(null)
   const play = (on) => {
@@ -76,24 +82,32 @@ export default function StoryPlayer() {
     if (apiRef.current) notifyPlaying(apiRef.current, on) // keeps the header's Auto-play button in step
   }
 
-  // the clock: advances while playing and in view, loops at the end
+  // slide to a clip: wraps around, and restarts that clip from the top
+  const go = (i) => {
+    const n = clips.length
+    if (n < 2) return
+    const next = ((i % n) + n) % n
+    if (next === currentRef.current) return
+    currentRef.current = next
+    timeRef.current = 0
+    setCurrent(next)
+  }
+
+  // the clock: advances the clip on screen while playing and in view, and loops it
   useEffect(() => {
     let raf = 0
     let last = performance.now()
-    let inView = false
-    let shown = -1
+    let inView = true // assume in view on load so the film plays immediately; the observer corrects it
     const tick = (now) => {
       raf = requestAnimationFrame(tick)
       const dt = Math.min(0.1, (now - last) / 1000)
       last = now
       if (playingRef.current && inView && !document.hidden) {
-        timeRef.current = (timeRef.current + dt) % TOTAL
+        timeRef.current = (timeRef.current + dt) % SECONDS
       }
       const t = timeRef.current
-      const c = clipAt(t)
-      if (c !== shown) { shown = c; setCurrent(c) }
       fillRefs.current.forEach((el, i) => {
-        if (el) el.style.transform = `scaleX(${Math.min(1, Math.max(0, (t - i * SECONDS) / SECONDS)).toFixed(4)})`
+        if (el) el.style.transform = `scaleX(${(i === currentRef.current ? Math.min(1, t / SECONDS) : 0).toFixed(4)})`
       })
     }
     raf = requestAnimationFrame(tick)
@@ -103,7 +117,7 @@ export default function StoryPlayer() {
     const io = new IntersectionObserver(([e]) => {
       inView = e.isIntersecting
       if (inView && !reduced && !userPaused.current && !playingRef.current) play(true)
-    }, { threshold: 0.35 })
+    }, { threshold: 0.15 })
     if (sectionRef.current) io.observe(sectionRef.current)
 
     // the header's Auto-play button: jump to the video and toggle it
@@ -122,55 +136,91 @@ export default function StoryPlayer() {
     return () => { cancelAnimationFrame(raf); io.disconnect(); off() }
   }, [])
 
+  // slide sideways to the next/previous product: horizontal swipe, horizontal wheel/trackpad
+  useEffect(() => {
+    if (single) return undefined
+    const frame = frameRef.current
+    if (!frame) return undefined
+
+    let wheelLock = false
+    const onWheel = (e) => {
+      // only react to clearly horizontal intent, so vertical page scroll is untouched
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY) + 2 && Math.abs(e.deltaX) > 24) {
+        e.preventDefault()
+        if (wheelLock) return
+        wheelLock = true
+        go(currentRef.current + (e.deltaX > 0 ? 1 : -1))
+        setTimeout(() => { wheelLock = false }, 500)
+      }
+    }
+
+    let sx = 0, sy = 0, tracking = false
+    const onStart = (e) => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; tracking = true }
+    const onEnd = (e) => {
+      if (!tracking) return
+      tracking = false
+      const t = e.changedTouches[0]
+      const dx = t.clientX - sx
+      const dy = t.clientY - sy
+      if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy)) go(currentRef.current + (dx < 0 ? 1 : -1))
+    }
+
+    frame.addEventListener('wheel', onWheel, { passive: false })
+    frame.addEventListener('touchstart', onStart, { passive: true })
+    frame.addEventListener('touchend', onEnd, { passive: true })
+    return () => {
+      frame.removeEventListener('wheel', onWheel)
+      frame.removeEventListener('touchstart', onStart)
+      frame.removeEventListener('touchend', onEnd)
+    }
+  }, [single])
+
   const toggle = () => {
     const on = !playingRef.current
     userPaused.current = !on
     play(on)
   }
-  const seek = (i, e) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    const f = Math.min(0.999, Math.max(0, (e.clientX - r.left) / r.width))
-    timeRef.current = (i + f) * SECONDS
-  }
-  const jump = (i) => { timeRef.current = i * SECONDS }
 
-  const clip = CLIPS[current]
+  const clip = clips[current]
   return (
-    <section className="vp" id="made" ref={sectionRef} aria-label="How Zamora Milk and Zamora Fruits Cream are made">
-      {/* the film fills the screen below the header; controls sit on top of it like a video player */}
-      <div className="vp-frame" data-current={current}>
-        {CLIPS.map((c, i) => <Clip key={c.id} clip={c} index={i} section={sectionRef} timeRef={timeRef} />)}
+    <section className="vp" id="made" ref={sectionRef} aria-label={`How ${clips.map((c) => c.name).join(' and ')} ${single ? 'is' : 'are'} made`}>
+      {/* the film fills the screen below the header; the clips sit in a row that slides sideways */}
+      <div className="vp-frame" ref={frameRef} data-current={current}>
+        <div className="vp-row" style={{ transform: `translateX(-${current * 100}%)` }}>
+          {clips.map((c, i) => <Clip key={c.id} clip={c} index={i} currentRef={currentRef} timeRef={timeRef} section={sectionRef} />)}
+        </div>
         <button type="button" className="vp-hit" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'} />
         {!playing && <span className="vp-big" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 2.8v10.4L13.5 8z" fill="currentColor" /></svg></span>}
 
+        {!single && (
+          <>
+            <button type="button" className="vp-nav vp-prev" onClick={() => go(current - 1)} aria-label={`Previous: ${clips[(current + clips.length - 1) % clips.length].name}`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 2.5 4.5 8l5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+            <button type="button" className="vp-nav vp-next" onClick={() => go(current + 1)} aria-label={`Next: ${clips[(current + 1) % clips.length].name}`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 2.5 11.5 8 6 13.5" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </>
+        )}
+
         <div className="vp-top">
-          <p className="vp-eyebrow">How it&rsquo;s made <span>· {current + 1} of {CLIPS.length}</span></p>
-          <div className="story-quality vp-quality" role="group" aria-label="Render quality">
-            <span>Quality</span>
-            {QUALITIES.map((q) => (
-              <button type="button" key={q} className={q === quality ? 'on' : ''} onClick={() => setQuality(q, true)}>
-                {q[0].toUpperCase() + q.slice(1)}
-              </button>
-            ))}
-          </div>
+          <p className="vp-eyebrow">How it&rsquo;s made {!single && <span>· {current + 1} of {clips.length} · swipe to switch</span>}</p>
         </div>
 
         <div className="vp-controls">
-          <button type="button" className="vp-play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>
-            {playing ? (
-              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor" /><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor" /></svg>
-            ) : (
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8v10.4L13 8z" fill="currentColor" /></svg>
-            )}
-          </button>
-          <div className="vp-tracks">
-            {CLIPS.map((c, i) => (
-              <div className={`vp-track vp-${c.tone}${i === current ? ' on' : ''}`} key={c.id}>
-                <button type="button" className="vp-label" onClick={() => jump(i)}>{i + 1}. {c.name}</button>
-                <div className="vp-bar" onClick={(e) => seek(i, e)} role="presentation">
-                  <span ref={(el) => { fillRefs.current[i] = el }} />
-                </div>
-              </div>
+          <div className="vp-dots" role="group" aria-label="Choose film">
+            {clips.map((c, i) => (
+              <button
+                key={c.id}
+                type="button"
+                className={`vp-dot vp-${c.tone}${i === current ? ' on' : ''}`}
+                onClick={() => go(i)}
+                aria-pressed={i === current}
+                aria-label={`${c.name}${i === current ? ', now showing' : ''}`}
+                title={c.name}
+              >
+                <span className="vp-dot-fill" ref={(el) => { fillRefs.current[i] = el }} />
+              </button>
             ))}
           </div>
           <a className={`vp-more vp-${clip.tone}`} href={`#${clip.id}-details`}>

@@ -115,7 +115,7 @@ export default function BeforeAfter() {
     <section className="section ba" id="results">
       <div className="wrap ba-grid">
         <div className="ba-copy">
-          <h2 className="sec-title">Ten days to smoother. A month to brighter.</h2>
+          <h2 className="sec-title">Ten days to smoother. <em>A month to brighter.</em></h2>
           <p className="lede">
             Drag across the photo to compare. Three sweeps of Zamora Milk with a cotton ball, every day, then rinse.
           </p>

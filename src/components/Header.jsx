@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import Logo from './Logo.jsx'
-import { toggleAutoplay, onAutoplay } from '../autoplay.js'
 
-const LINKS = [
+const HOME_LINKS = [
   ['#made', "How it's made"],
   ['#milk-details', 'Zamora Milk'],
   ['#cream-details', 'Fruits Cream'],
@@ -10,9 +10,14 @@ const LINKS = [
   ['#visit', 'Visit'],
 ]
 
-export default function Header() {
+// A link whose href starts with "/" is another page (router); "#..." scrolls within the page.
+function NavLink({ href, label, tabIndex }) {
+  if (href.startsWith('/')) return <Link to={href} tabIndex={tabIndex}>{label}</Link>
+  return <a href={href} tabIndex={tabIndex}>{label}</a>
+}
+
+export default function Header({ links = HOME_LINKS, home = true, order = '#visit' }) {
   const [scrolled, setScrolled] = useState(false)
-  const [autoOn, setAutoOn] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
 
   // close the phone menu on Escape
@@ -27,36 +32,20 @@ export default function Header() {
     const onScroll = () => setScrolled(window.scrollY > 8)
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    const off = onAutoplay(setAutoOn)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      off()
-    }
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
     <header className={`site-header${scrolled ? ' scrolled' : ''}`}>
       <div className="wrap">
-        <a href="#top" className="logo-link" aria-label="Zamora home">
-          <Logo />
-        </a>
+        {home ? (
+          <a href="#top" className="logo-link" aria-label="Zamora home"><Logo /></a>
+        ) : (
+          <Link to="/" className="logo-link" aria-label="Zamora home"><Logo /></Link>
+        )}
         <nav className="nav" aria-label="Main">
-          {LINKS.map(([href, label]) => <a key={href} href={href}>{label}</a>)}
-          <button
-            type="button"
-            className={`btn btn-light auto-btn${autoOn ? ' on' : ''}`}
-            aria-pressed={autoOn}
-            aria-label={autoOn ? 'Pause the story' : 'Auto-play the story'}
-            onClick={toggleAutoplay}
-          >
-            {autoOn ? (
-              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3" width="3" height="10" rx="1" fill="currentColor" /><rect x="9.5" y="3" width="3" height="10" rx="1" fill="currentColor" /></svg>
-            ) : (
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.8v10.4L13 8z" fill="currentColor" /></svg>
-            )}
-            <span className="lbl">{autoOn ? 'Pause' : 'Auto-play'}</span>
-          </button>
-          <a className="btn btn-dark" href="#visit">Order now</a>
+          {links.map(([href, label]) => <NavLink key={href} href={href} label={label} />)}
+          <a className="btn btn-dark" href={order}>Order now</a>
           <button
             type="button"
             className="menu-btn"
@@ -75,7 +64,7 @@ export default function Header() {
       </div>
       {/* phones: the section links live in a drop-down */}
       <nav id="mobile-menu" className={`menu-panel${menuOpen ? ' open' : ''}`} aria-label="Sections" onClick={(e) => { if (e.target.closest('a')) setMenuOpen(false) }}>
-        {LINKS.map(([href, label]) => <a key={href} href={href} tabIndex={menuOpen ? 0 : -1}>{label}</a>)}
+        {links.map(([href, label]) => <NavLink key={href} href={href} label={label} tabIndex={menuOpen ? 0 : -1} />)}
       </nav>
     </header>
   )

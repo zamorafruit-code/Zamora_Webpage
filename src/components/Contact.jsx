@@ -23,7 +23,7 @@ export default function Contact() {
       <div className="wrap">
         <div className="contact-grid">
           <div>
-            <h2>Come in, or call to order.</h2>
+            <h2>Come in, or <em>call to order.</em></h2>
             <p className="contact-lede">
               Pick up Zamora Milk or Zamora Fruits Cream at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
             </p>

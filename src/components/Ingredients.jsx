@@ -5,7 +5,7 @@ export default function Ingredients() {
     <section className="section" id="inside">
       <div className="wrap">
         <div className="sec-head">
-          <h2 className="sec-title">What the milk does for your skin.</h2>
+          <h2 className="sec-title">What the milk does for <em>your skin.</em></h2>
           <p className="lede">
             Every drop of Zamora milk carries antioxidants, minerals, amino acids and vitamins A, B1, C, D and E,
             with omega 3 &amp; 6. Nutrients close to your skin&rsquo;s own, so they absorb and get to work.

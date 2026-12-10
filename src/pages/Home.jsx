@@ -1,0 +1,64 @@
+import { useEffect } from 'react'
+import Header from '../components/Header.jsx'
+import StoryPlayer from '../components/StoryPlayer.jsx'
+import Range from '../components/Range.jsx'
+import ProductIntro from '../components/ProductIntro.jsx'
+import Ingredients from '../components/Ingredients.jsx'
+import MilkAges from '../components/MilkAges.jsx'
+import Ages from '../components/Ages.jsx'
+import BeforeAfter from '../components/BeforeAfter.jsx'
+import Ritual from '../components/Ritual.jsx'
+import CreamDetails from '../components/CreamDetails.jsx'
+import Film from '../components/Film.jsx'
+import Contact from '../components/Contact.jsx'
+import { PRODUCTS } from '../products.js'
+
+const MILK = PRODUCTS.milk
+const CREAM = PRODUCTS.cream
+
+// The brand homepage: both products shown as one premium story.
+export default function Home() {
+  useEffect(() => {
+    document.title = 'Zamora Skin Care — donkey milk & fruit skincare'
+  }, [])
+
+  return (
+    <div id="top">
+      <Header />
+      <main>
+        {/* how both are made, as one video: Fruits Cream first, then Milk */}
+        <StoryPlayer />
+        <Range />
+
+        {/* Zamora Milk: everything from here to the next product is about the milk */}
+        <ProductIntro
+          id="milk-details"
+          tone="milk"
+          name={MILK.name}
+          line={MILK.line}
+          facts={MILK.facts}
+          story="milk"
+        />
+        <Ingredients />
+        <MilkAges />
+        <Ages />
+        <BeforeAfter />
+        <Ritual />
+
+        {/* Zamora Fruits Cream */}
+        <ProductIntro
+          id="cream-details"
+          tone="cream"
+          name={CREAM.name}
+          line={CREAM.line}
+          facts={CREAM.facts}
+          story="cream"
+        />
+        <CreamDetails />
+
+        <Film />
+        <Contact />
+      </main>
+    </div>
+  )
+}

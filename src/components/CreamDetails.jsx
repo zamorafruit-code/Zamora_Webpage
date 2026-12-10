@@ -16,7 +16,7 @@ export default function CreamDetails() {
       <section className="section cd-inside" aria-labelledby="cd-inside-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="sec-title" id="cd-inside-title">Two fruits, one mask.</h2>
+            <h2 className="sec-title" id="cd-inside-title">Two fruits, <em>one mask.</em></h2>
             <p className="lede">Ripe soursop and avocado, cut fresh and ground together in stone into a rich fruit cream.</p>
           </div>
           <div className="cd-fruits">
@@ -33,7 +33,7 @@ export default function CreamDetails() {
       <section className="section band" aria-labelledby="cd-does-title">
         <div className="wrap">
           <div className="sec-head">
-            <h2 className="sec-title" id="cd-does-title">What the mask does for your skin.</h2>
+            <h2 className="sec-title" id="cd-does-title">What the mask does for <em>your skin.</em></h2>
             <p className="lede">A fruit mask for fair, brighter and softer-looking skin.</p>
           </div>
           <dl className="benefit-list">
@@ -49,7 +49,7 @@ export default function CreamDetails() {
 
       <section className="section cd-use" aria-labelledby="cd-use-title">
         <div className="wrap cd-use-grid">
-          <h2 className="sec-title" id="cd-use-title">Twice a week.</h2>
+          <h2 className="sec-title" id="cd-use-title">Twice a <em>week.</em></h2>
           <div>
             <p className="lede">
               Use Zamora Fruits Cream as a face mask twice a week, alongside your daily Zamora Milk ritual.

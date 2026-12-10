@@ -27,7 +27,7 @@ export default function MilkAges() {
     <section className="section mx" id="milk-ages">
       <div className="wrap mx-grid">
         <div className="mx-copy">
-          <h2 className="sec-title">Your 40s, your 50s, and Zamora Milk.</h2>
+          <h2 className="sec-title">Your 40s, your 50s, and <em>Zamora Milk.</em></h2>
           <p>
             <b>In your 40s</b> you start to see major changes in the firmness of your skin, with loss of volume and
             elasticity. By your late 40s skin can look slightly saggy, with more pronounced lines and sun damage

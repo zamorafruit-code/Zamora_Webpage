@@ -1,4 +1,6 @@
-﻿// The two products side by side, each linking back to its own story.
+﻿import { Link } from 'react-router-dom'
+
+// The two products side by side, each linking back to its own story.
 const PRODUCTS = [
   {
     id: 'milk',
@@ -19,7 +21,10 @@ export default function Range() {
     <section className="section range" id="range">
       <div className="wrap">
         <div className="sec-head">
-          <h2 className="sec-title">Two elixirs. Daily, and twice a week.</h2>
+          <div>
+            <p className="kicker">The Zamora ritual</p>
+            <h2 className="sec-title">Two elixirs. <em>Daily, and twice a week.</em></h2>
+          </div>
           <div className="range-lines">
             <p className="lede">
               <b>Zamora Milk</b>, daily: to cleanse, nourish, rebuild, tighten and hydrate, for soft, supple and glowing skin.
@@ -38,7 +43,7 @@ export default function Range() {
                 {pr.points.map((pt) => <li key={pt}>{pt}</li>)}
               </ul>
               <div className="range-links">
-                <a className="range-link" href={`#${pr.id}-details`}>Product details</a>
+                <Link className="range-link" to={`/products/${pr.id}`}>Explore {pr.name}</Link>
                 <a className="range-link" href={`#${pr.id}`}>Watch it being made</a>
               </div>
             </article>

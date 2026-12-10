@@ -39,7 +39,7 @@ export default function Film() {
     <section className="section" id="film">
       <div className="wrap film">
         <div>
-          <h2 className="sec-title">See where it begins.</h2>
+          <h2 className="sec-title">See where it <em>begins.</em></h2>
           <p className="lede" style={{ marginTop: 20 }}>
             Our short intro film. It plays quietly when you scroll to it, and you can stop it anytime.
           </p>

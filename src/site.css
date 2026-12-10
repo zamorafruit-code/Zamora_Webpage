@@ -202,7 +202,12 @@ p { margin: 0; }
 .section { padding-block: clamp(84px, 11vw, 150px); }
 .band { background: var(--sand); }
 .sec-head { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; align-items: end; margin-bottom: 56px; }
-.sec-title { font-family: var(--serif); font-size: clamp(42px, 5.4vw, 76px); line-height: 1; letter-spacing: -0.015em; text-wrap: balance; }
+.sec-title { font-family: var(--serif); font-size: clamp(44px, 6vw, 88px); line-height: 1; letter-spacing: -0.025em; text-wrap: balance; }
+/* editorial accent: an italic serif clause inside a heading (the roman/italic contrast carries the premium feel) */
+.sec-title em, .pd-name em, .contact h2 em, .results h3 em { font-style: italic; letter-spacing: -0.01em; }
+/* small editorial kicker above a section title */
+.kicker { font: 700 12px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 16px; display: flex; align-items: center; gap: 12px; }
+.kicker::before { content: ""; width: 26px; height: 1px; background: currentColor; }
 
 /* range: the two products side by side */
 .range-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid var(--line); }
@@ -356,7 +361,7 @@ p { margin: 0; }
 .ba-handle span::before, .ba-handle span::after { content: ""; position: absolute; top: 50%; width: 0; height: 0; margin-top: -5px; border: 5px solid transparent; }
 .ba-handle span::before { left: 9px; border-right: 6px solid var(--ink); border-left: 0; }
 .ba-handle span::after { right: 9px; border-left: 6px solid var(--ink); border-right: 0; }
-.ba-tag { position: absolute; top: 16px; font: 700 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.62); color: var(--milk); backdrop-filter: blur(6px); pointer-events: none; }
+.ba-tag { position: absolute; top: 16px; font: 700 11px var(--sans); letter-spacing: 0.14em; text-transform: uppercase; padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.62); color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); pointer-events: none; }
 .ba-tag-before { left: 16px; }
 .ba-tag-after { right: 16px; }
 .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; -webkit-appearance: none; appearance: none; }
@@ -397,14 +402,14 @@ p { margin: 0; }
 }
 .mx-tag {
   position: absolute; left: 14px; bottom: 14px; font: 700 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
-  padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.6); color: var(--milk); backdrop-filter: blur(6px);
+  padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.6); color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
 .mx-tag-a { animation: mx-tag-a 8s ease infinite paused; }
 .mx-tag-b { opacity: 0; background: rgba(169, 63, 99, 0.82); animation: mx-tag-b 8s ease infinite paused; }
 .mx-card.is-on .mx-aged, .mx-card.is-on .mx-glow, .mx-card.is-on .mx-scan, .mx-card.is-on .mx-tag { animation-play-state: running; }
 .mx-toggle {
   position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; background: rgba(29, 36, 32, 0.55); color: var(--milk); backdrop-filter: blur(6px);
+  display: grid; place-items: center; background: rgba(29, 36, 32, 0.55); color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   transition: transform 160ms var(--ease-out), background-color 200ms ease;
 }
 .mx-toggle svg { width: 14px; height: 14px; fill: currentColor; }
@@ -523,6 +528,26 @@ p { margin: 0; }
 .range-links { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
 .range-links .range-link { margin-top: 0; }
 
+/* product-landing hero CTA (only shown on /products/:slug, not the homepage) */
+.pd-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 26px; }
+.pd-cta-row .pd-watch { margin-top: 0; }
+
+/* secondary "also from Zamora" cross-link at the foot of a product landing page */
+.other { border-top: 1px solid var(--line); }
+.other-milk { background: #F7EDE8; }
+.other-cream { background: #EDF2E2; }
+.other-grid { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 24px 48px; }
+.other-eyebrow { font: 700 12px var(--sans); letter-spacing: 0.18em; text-transform: uppercase; color: var(--ink-3); }
+.other-name { font-family: var(--serif); font-weight: 400; font-size: clamp(36px, 4.4vw, 64px); line-height: 1; margin-top: 10px; }
+.other-milk .other-name { color: var(--berry); }
+.other-cream .other-name { color: var(--sage-ink); }
+.other-line { margin-top: 14px; color: var(--ink-2); font-size: 17px; line-height: 1.6; max-width: 46ch; }
+.other-link { flex: none; font-weight: 600; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; white-space: nowrap; }
+.other-link-milk { color: var(--berry); }
+.other-link-cream { color: var(--sage-ink); }
+.other-link span { display: inline-block; transition: transform 200ms var(--ease-out); }
+.other-link:hover span { transform: translateX(4px); }
+
 /* Zamora Fruits Cream details */
 .cd-fruits { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 3vw, 40px); }
 .cd-fruit { padding-top: 22px; border-top: 2px solid var(--sage-ink); }
@@ -537,15 +562,17 @@ p { margin: 0; }
 /* ---------- How it's made: one full-screen film, Fruits Cream then Milk ---------- */
 .vp { position: relative; scroll-margin-top: var(--header); }
 /* fills the screen under the fixed header, edge to edge, so it reads as part of the page */
-.vp-frame { position: relative; width: 100%; height: calc(100svh - var(--header)); min-height: 520px; overflow: hidden; isolation: isolate; background: #efe6dc; }
-.vp-clip { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 700ms var(--ease-out), visibility 0s 700ms; }
-.vp-frame[data-current="0"] .vp-clip[data-clip="0"], .vp-frame[data-current="1"] .vp-clip[data-clip="1"] { opacity: 1; visibility: visible; transition: opacity 700ms var(--ease-out); }
-.vp-stage { position: absolute; inset: 0; }
+.vp-frame { position: relative; width: 100%; height: calc(100vh - var(--header)); height: calc(100svh - var(--header)); min-height: 520px; overflow: hidden; isolation: isolate; background: #efe6dc; }
+/* the clips sit in a row that slides sideways; the viewer swipes/scrolls to the next product */
+.vp-row { position: absolute; inset: 0; z-index: 1; display: flex; flex-wrap: nowrap; height: 100%; transition: transform 620ms var(--ease-in-out); will-change: transform; }
+.vp-clip { position: relative; flex: 0 0 100%; height: 100%; overflow: hidden; }
+.vp-stage { position: absolute; inset: 0; z-index: 0; }
 .vp-stage.ready .story-loading { opacity: 0; visibility: hidden; }
 /* soft fades at top and bottom melt the film into the page and keep text readable */
-.vp-frame::before, .vp-frame::after { content: ''; position: absolute; left: 0; right: 0; z-index: 3; pointer-events: none; }
-.vp-frame::before { top: 0; height: 120px; background: linear-gradient(180deg, rgba(248, 243, 236, 0.85), rgba(248, 243, 236, 0)); }
-.vp-frame::after { bottom: 0; height: 46%; background: linear-gradient(0deg, rgba(248, 243, 236, 0.97) 0%, rgba(248, 243, 236, 0.78) 40%, rgba(248, 243, 236, 0) 100%); }
+/* fades live on each clip now (the row slides), so each film melts into the page edges */
+.vp-clip::before, .vp-clip::after { content: ''; position: absolute; left: 0; right: 0; z-index: 2; pointer-events: none; }
+.vp-clip::before { top: 0; height: 120px; background: linear-gradient(180deg, rgba(248, 243, 236, 0.85), rgba(248, 243, 236, 0)); }
+.vp-clip::after { bottom: 0; height: 46%; background: linear-gradient(0deg, rgba(248, 243, 236, 0.97) 0%, rgba(248, 243, 236, 0.78) 40%, rgba(248, 243, 236, 0) 100%); }
 
 .vp-caps { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: 46%; pointer-events: none; }
 .vp-caps .vp-cap { position: absolute; left: max(24px, calc((100% - 1200px) / 2 + 24px)); right: max(24px, calc((100% - 1200px) / 2 + 24px)); bottom: 108px; top: auto; width: auto; transform: none; }
@@ -556,6 +583,16 @@ p { margin: 0; }
 .vp-hit { position: absolute; inset: 0; z-index: 5; background: transparent; border: 0; cursor: pointer; }
 .vp-big { position: absolute; z-index: 6; left: 50%; top: 42%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; display: grid; place-items: center; background: rgba(30, 22, 20, 0.72); color: #fff; pointer-events: none; }
 .vp-big svg { width: 34px; height: 34px; margin-left: 4px; }
+/* slide arrows: move to the previous / next product film */
+.vp-nav { position: absolute; z-index: 7; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%; border: 1px solid rgba(29, 36, 32, 0.14); background: rgba(255, 253, 249, 0.72); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: var(--ink); display: grid; place-items: center; cursor: pointer; transition: background 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.vp-nav:hover { background: var(--milk); }
+.vp-nav svg { width: 17px; height: 17px; }
+.vp-prev { left: max(24px, calc((100% - 1200px) / 2 + 24px)); }
+.vp-next { right: max(24px, calc((100% - 1200px) / 2 + 24px)); }
+.vp-prev:hover { transform: translateY(-50%) translateX(-2px); }
+.vp-next:hover { transform: translateY(-50%) translateX(2px); }
+@media (prefers-reduced-motion: reduce) { .vp-row { transition: none; } }
+@media (max-width: 560px) { .vp-nav { display: none; } } /* phones: swipe sideways instead */
 
 .vp-top, .vp-controls { position: absolute; z-index: 7; left: max(24px, calc((100% - 1200px) / 2 + 24px)); right: max(24px, calc((100% - 1200px) / 2 + 24px)); }
 .vp-top { top: 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
@@ -564,16 +601,15 @@ p { margin: 0; }
 .vp-eyebrow span { color: var(--ink-3); }
 .story-quality.vp-quality { position: static; }
 
-.vp-controls { bottom: 26px; display: flex; align-items: center; gap: 12px 22px; flex-wrap: wrap; }
-.vp-play { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 0; display: grid; place-items: center; background: var(--ink); color: var(--milk); cursor: pointer; }
-.vp-play svg { width: 17px; height: 17px; }
-.vp-tracks { flex: 1; min-width: 260px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.vp-label { display: block; border: 0; background: none; padding: 0 0 6px; cursor: pointer; font: 600 12px var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); text-align: left; }
-.vp-track.on .vp-label { color: var(--ink); }
-.vp-bar { height: 5px; border-radius: 3px; background: rgba(40, 30, 25, 0.14); overflow: hidden; cursor: pointer; }
-.vp-bar span { display: block; height: 100%; transform-origin: left; transform: scaleX(0); }
-.vp-cream .vp-bar span { background: var(--sage-ink); }
-.vp-milk .vp-bar span { background: var(--berry); }
+.vp-controls { bottom: 30px; display: flex; align-items: center; justify-content: space-between; gap: 12px 22px; flex-wrap: wrap; }
+/* progress pills: the film on screen is a pill that fills as it loops; the other is a dot. Tap to switch. */
+.vp-dots { display: flex; align-items: center; gap: 12px; }
+.vp-dot { position: relative; height: 10px; width: 10px; padding: 0; border: 0; border-radius: 6px; background: rgba(40, 30, 25, 0.22); cursor: pointer; overflow: hidden; transition: width 460ms var(--ease-out), background 300ms var(--ease-out); }
+.vp-dot:not(.on):hover { background: rgba(40, 30, 25, 0.4); }
+.vp-dot.on { width: 52px; background: rgba(40, 30, 25, 0.16); cursor: default; }
+.vp-dot-fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(0); border-radius: 6px; }
+.vp-dot.vp-milk .vp-dot-fill { background: var(--berry); }
+.vp-dot.vp-cream .vp-dot-fill { background: var(--sage-ink); }
 .vp-more { flex: none; font-weight: 600; font-size: 14.5px; text-decoration: underline; text-underline-offset: 4px; }
 .vp-more.vp-cream { color: var(--sage-ink); }
 .vp-more.vp-milk { color: var(--berry); }
@@ -581,18 +617,29 @@ p { margin: 0; }
 .vp-more:hover span { transform: translateX(4px); }
 @media (max-width: 820px) {
   .vp-frame { min-height: 560px; }
-  .vp-frame::after { height: 58%; }
+  .vp-clip::after { height: 58%; }
   .vp-caps { height: 58%; }
   .vp-caps .vp-cap { left: 18px; right: 18px; bottom: 150px; }
   .vp-cap .story-title { font-size: 28px; }
   .vp-cap .story-body { font-size: 14px; }
   .vp-top { top: 14px; left: 18px; right: 18px; }
   .story-quality.vp-quality { display: none; }
-  .vp-controls { left: 18px; right: 18px; bottom: 16px; gap: 10px 14px; }
-  .vp-play { width: 42px; height: 42px; }
-  .vp-tracks { min-width: 0; gap: 10px; }
-  .vp-label { font-size: 10.5px; letter-spacing: 0.04em; }
-  .vp-more { width: 100%; font-size: 13.5px; }
+  .vp-controls { left: 18px; right: 18px; bottom: 18px; gap: 12px 14px; }
+  .vp-more { font-size: 13.5px; }
+}
+/* short viewports (landscape phones, small windows): fit the film to the screen instead of forcing it taller */
+@media (max-height: 600px) {
+  .vp-frame { min-height: 0; }
+  .vp-caps, .vp-clip::after { height: 50%; }
+  .vp-caps .vp-cap { bottom: 92px; }
+  .vp-controls { bottom: 14px; }
+  .vp-cap .story-title { font-size: clamp(24px, 4.4vh, 40px); }
+}
+/* touch: the progress dots double as the film switcher, so give them a bigger tap target */
+@media (pointer: coarse) {
+  .vp-dot { height: 16px; }
+  .vp-dot:not(.on) { width: 16px; }
+  .vp-dot.on { width: 56px; }
 }
 
 /* ---------- phones ---------- */

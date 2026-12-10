@@ -5,7 +5,7 @@ export default function Ages() {
     <section className="section band" id="ages">
       <div className="wrap">
         <div className="sec-head">
-          <h2 className="sec-title">Skin changes. The ritual doesn&rsquo;t.</h2>
+          <h2 className="sec-title">Skin changes. <em>The ritual doesn&rsquo;t.</em></h2>
           <p className="lede">
             From the first teenage breakout to the dryness of your fifties, Zamora meets your skin where it is.
           </p>
