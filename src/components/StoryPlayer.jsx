@@ -17,7 +17,7 @@ const SECONDS = 32 // one clip loops over this many seconds
 const CLIPS = [
   { id: 'milk', tone: 'milk', name: 'Zamora Milk', chapters: MILK_CH, steps: MILK_STEPS, build: buildMilkScene },
   { id: 'fruits', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
-  { id: 'soursop', tone: 'leaf', name: 'Zamora Soursop Fruit', chapters: SOURSOP_CH, steps: SOURSOP_STEPS, build: buildSoursopFruitScene },
+  { id: 'soursop', tone: 'leaf', name: 'Soursop Fruit', chapters: SOURSOP_CH, steps: SOURSOP_STEPS, build: buildSoursopFruitScene },
 ]
 
 function Clip({ clip, index, currentRef, timeRef, section }) {

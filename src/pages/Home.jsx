@@ -66,6 +66,7 @@ export default function Home() {
           line={SOURSOP.line}
           facts={SOURSOP.facts}
           story="soursop"
+          badge={SOURSOP.badge}
         />
         <SoursopDetails />
 

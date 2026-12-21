@@ -659,6 +659,8 @@ p { margin: 0; }
 .vp-more.vp-leaf { color: var(--leaf-ink); }
 .pd-leaf { background: #DCEBC9; }
 .pd-leaf .pd-name { color: var(--leaf-ink); }
+/* "100% Organic" (and similar) badge above a product name */
+.pd-badge { display: inline-block; margin-bottom: 16px; padding: 6px 14px; border-radius: 999px; background: var(--leaf-ink); color: #fff; font: 700 11.5px var(--sans); letter-spacing: 0.12em; text-transform: uppercase; }
 .other-leaf { background: #E6F0D6; }
 .other-leaf .other-name { color: var(--leaf-ink); }
 .other-link-leaf { color: var(--leaf-ink); }

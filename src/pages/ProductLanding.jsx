@@ -85,6 +85,7 @@ export default function ProductLanding() {
           line={p.line}
           facts={p.facts}
           story={slug}
+          badge={p.badge}
           cta={{ href: '#visit', label: 'Order now' }}
         />
         <StoryPlayer only={slug} />

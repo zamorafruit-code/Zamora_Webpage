@@ -6,7 +6,7 @@ const HOME_LINKS = [
   ['#made', "How it's made"],
   ['#milk-details', 'Zamora Milk'],
   ['#fruits-details', 'Fruits Cream'],
-  ['#soursop-details', 'Zamora Soursop Fruit'],
+  ['#soursop-details', 'Soursop Fruit'],
   ['#results', 'Results'],
   ['#visit', 'Visit'],
 ]

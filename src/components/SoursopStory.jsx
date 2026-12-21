@@ -4,7 +4,7 @@
 export const CHAPTERS = [
   {
     r: [0, 0.075], hero: true, play: true,
-    title: <>Zamora <br /><em>Soursop Fruit</em></>,
+    title: <>Soursop <br /><em>Fruit</em></>,
     body: 'The tropical superfruit — creamy, refreshing, unforgettable. Watch one open.',
   },
   {
@@ -29,7 +29,7 @@ export const CHAPTERS = [
   },
   {
     r: [0.86, 1.01], cta: true,
-    title: <>Zamora <br /><em>Soursop Fruit.</em></>,
+    title: <>Soursop <br /><em>Fruit.</em></>,
     body: 'Bring home the goodness of the tropics — Rs. 299 per kg, fresh from our farm.',
   },
 ]

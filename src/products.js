@@ -36,7 +36,8 @@ export const PRODUCTS = {
   soursop: {
     slug: 'soursop',
     tone: 'leaf',
-    name: 'Zamora Soursop Fruit',
+    name: 'Soursop Fruit',
+    badge: '100% Organic',
     line: 'The tropical superfruit — creamy, refreshing and unforgettable. Grown on our own farm in Punganur and brought to you fresh.',
     facts: [
       ['Price', 'Rs. 299 per kg'],
@@ -44,7 +45,7 @@ export const PRODUCTS = {
       ['Rich in', 'Vitamin C, antioxidants, fibre'],
       ['Also called', 'Graviola · Guanabana · Laxman Phal'],
     ],
-    title: 'Zamora Soursop Fruit — fresh tropical superfruit',
+    title: 'Soursop Fruit — fresh tropical superfruit',
     description:
       'Fresh soursop (Graviola, Guanabana, Laxman Phal), grown on our own farm in Punganur. The tropical superfruit, rich in vitamin C, antioxidants and fibre. Rs. 299 per kg.',
   },
