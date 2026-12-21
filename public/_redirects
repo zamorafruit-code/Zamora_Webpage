@@ -1,3 +1,3 @@
 # Netlify SPA fallback: serve the app for every path so client-side routes
-# like /products/milk and /products/fruits resolve on a direct hit (e.g. from an ad).
+# like /products/milk, /products/fruits and /products/soursop resolve on a direct hit (e.g. from an ad).
 /*    /index.html   200

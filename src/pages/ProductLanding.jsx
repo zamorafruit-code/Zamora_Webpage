@@ -9,9 +9,10 @@ import Ages from '../components/Ages.jsx'
 import BeforeAfter from '../components/BeforeAfter.jsx'
 import Ritual from '../components/Ritual.jsx'
 import CreamDetails from '../components/CreamDetails.jsx'
+import SoursopDetails from '../components/SoursopDetails.jsx'
 import OtherProduct from '../components/OtherProduct.jsx'
 import Contact from '../components/Contact.jsx'
-import { PRODUCTS, OTHER } from '../products.js'
+import { PRODUCTS } from '../products.js'
 
 // The on-page sections that belong to each product.
 const SECTIONS = {
@@ -25,12 +26,24 @@ const SECTIONS = {
     </>
   ),
   fruits: () => <CreamDetails />,
+  soursop: () => <SoursopDetails />,
 }
 
-// Header nav tuned to each landing page.
-const NAV = {
-  milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order'], ['/products/fruits', 'Fruits Cream']],
-  fruits: [['#made', "How it's made"], ['#visit', 'Order'], ['/products/milk', 'Zamora Milk']],
+// In-page links for each landing page; the other two products are appended automatically.
+const PAGE_LINKS = {
+  milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order']],
+  fruits: [['#made', "How it's made"], ['#visit', 'Order']],
+  soursop: [['#made', 'Watch it open'], ['#visit', 'Order']],
+}
+// Short nav labels for the cross-links to the other products.
+const NAV_LABEL = { milk: 'Zamora Milk', fruits: 'Fruits Cream', soursop: 'Soursop Fruit' }
+
+// Build a page's nav: its own in-page links, then a link to each of the other products.
+function navFor(slug) {
+  const others = Object.keys(PRODUCTS)
+    .filter((s) => s !== slug)
+    .map((s) => [`/products/${s}`, NAV_LABEL[s]])
+  return [...PAGE_LINKS[slug], ...others]
 }
 
 function setMeta(name, content) {
@@ -63,7 +76,7 @@ export default function ProductLanding() {
   const Sections = SECTIONS[slug]
   return (
     <div id="top">
-      <Header links={NAV[slug]} home={false} order="#visit" />
+      <Header links={navFor(slug)} home={false} order="#visit" />
       <main>
         <ProductIntro
           id={`${slug}-details`}
@@ -76,7 +89,7 @@ export default function ProductLanding() {
         />
         <StoryPlayer only={slug} />
         <Sections />
-        <OtherProduct slug={OTHER[slug]} />
+        <OtherProduct current={slug} />
         <Contact />
       </main>
     </div>

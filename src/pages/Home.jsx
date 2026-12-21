@@ -9,17 +9,19 @@ import Ages from '../components/Ages.jsx'
 import BeforeAfter from '../components/BeforeAfter.jsx'
 import Ritual from '../components/Ritual.jsx'
 import CreamDetails from '../components/CreamDetails.jsx'
+import SoursopDetails from '../components/SoursopDetails.jsx'
 import Film from '../components/Film.jsx'
 import Contact from '../components/Contact.jsx'
 import { PRODUCTS } from '../products.js'
 
 const MILK = PRODUCTS.milk
 const CREAM = PRODUCTS.fruits
+const SOURSOP = PRODUCTS.soursop
 
 // The brand homepage: both products shown as one premium story.
 export default function Home() {
   useEffect(() => {
-    document.title = 'Zamora Skin Care — donkey milk & fruit skincare'
+    document.title = 'Zamora Skin Care '
   }, [])
 
   return (
@@ -55,6 +57,17 @@ export default function Home() {
           story="fruits"
         />
         <CreamDetails />
+
+        {/* Zamora Soursop — the fresh fruit */}
+        <ProductIntro
+          id="soursop-details"
+          tone="leaf"
+          name={SOURSOP.name}
+          line={SOURSOP.line}
+          facts={SOURSOP.facts}
+          story="soursop"
+        />
+        <SoursopDetails />
 
         <Film />
         <Contact />

@@ -33,6 +33,21 @@ export const PRODUCTS = {
     description:
       'A twice-weekly soursop and avocado fruit mask. Glutathione, vitamin C and antioxidants for brighter, fairer, softer skin.',
   },
+  soursop: {
+    slug: 'soursop',
+    tone: 'leaf',
+    name: 'Zamora Soursop Fruit',
+    line: 'The tropical superfruit — creamy, refreshing and unforgettable. Grown on our own farm in Punganur and brought to you fresh.',
+    facts: [
+      ['Price', 'Rs. 299 per kg'],
+      ['Source', 'Our own farm in Punganur'],
+      ['Rich in', 'Vitamin C, antioxidants, fibre'],
+      ['Also called', 'Graviola · Guanabana · Laxman Phal'],
+    ],
+    title: 'Zamora Soursop Fruit — fresh tropical superfruit',
+    description:
+      'Fresh soursop (Graviola, Guanabana, Laxman Phal), grown on our own farm in Punganur. The tropical superfruit, rich in vitamin C, antioxidants and fibre. Rs. 299 per kg.',
+  },
 }
 
-export const OTHER = { milk: 'fruits', fruits: 'milk' }
+export const OTHER = { milk: 'fruits', fruits: 'soursop', soursop: 'milk' }
