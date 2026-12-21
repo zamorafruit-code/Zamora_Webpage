@@ -378,61 +378,37 @@ p { margin: 0; }
 .mx-copy .sec-title + p { margin-top: 26px; }
 .mx-copy b { color: var(--berry); font-weight: 700; }
 .mx-copy b.mx-brand { color: var(--ink); }
+/* Animated before/after reveal slider. The two skin states live in one image (before = left half,
+   after = right half); each is shown in the same square box, and a divider sweeps left/right to
+   reveal one over the other. Only the divider moves, so the face never drifts. */
 .mx-figure { margin: 0; justify-self: center; width: min(100%, 360px); }
-.mx-card { position: relative; aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
-.mx-card img, .mx-renew, .mx-aged, .mx-glow { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.mx-card img { object-fit: cover; }
-.mx-aged {
-  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
-  mask-image: linear-gradient(180deg, #000 0%, #000 42%, transparent 58%, transparent 100%);
-  -webkit-mask-size: 100% 300%; mask-size: 100% 300%;
-  -webkit-mask-position: 0 100%; mask-position: 0 100%;
-  animation: mx-wipe 8s var(--ease-in-out) infinite paused;
+.mx-compare { position: relative; aspect-ratio: 1 / 1; border-radius: var(--radius); overflow: hidden; background: #5c5650; box-shadow: 0 28px 56px -28px rgba(60, 30, 30, 0.5); }
+.mx-half { position: absolute; top: 0; height: 100%; width: 200%; max-width: none; object-fit: cover; display: block; }
+.mx-after { left: -100%; }
+.mx-before { left: 0; clip-path: inset(0 18% 0 0); animation: mx-reveal 6s var(--ease-in-out) infinite; }
+.mx-divider { position: absolute; top: 0; bottom: 0; left: 82%; width: 2px; margin-left: -1px; pointer-events: none; background: linear-gradient(180deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.15)); box-shadow: 0 0 10px rgba(0, 0, 0, 0.25); animation: mx-divider-move 6s var(--ease-in-out) infinite; }
+.mx-lab {
+  position: absolute; bottom: 12px; font: 700 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
+  padding: 7px 12px; border-radius: 999px; color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
 }
-.mx-glow {
-  pointer-events: none; mix-blend-mode: screen; opacity: 0;
-  background: radial-gradient(55% 50% at 53% 48%, rgba(255, 230, 214, 0.5), transparent 72%);
-  animation: mx-glow 8s ease infinite paused;
-}
-.mx-scan {
-  position: absolute; left: 0; right: 0; top: 0; height: 18%; pointer-events: none; opacity: 0;
-  background: linear-gradient(180deg, rgba(255, 246, 238, 0) 0%, rgba(255, 246, 238, 0.55) 50%, rgba(255, 246, 238, 0) 100%);
-  mix-blend-mode: screen; transform: translateY(-100%);
-  animation: mx-scan 8s linear infinite paused;
-}
-.mx-tag {
-  position: absolute; left: 14px; bottom: 14px; font: 700 11px var(--sans); letter-spacing: 0.12em; text-transform: uppercase;
-  padding: 7px 12px; border-radius: 999px; background: rgba(29, 36, 32, 0.6); color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-}
-.mx-tag-a { animation: mx-tag-a 8s ease infinite paused; }
-.mx-tag-b { opacity: 0; background: rgba(169, 63, 99, 0.82); animation: mx-tag-b 8s ease infinite paused; }
-.mx-card.is-on .mx-aged, .mx-card.is-on .mx-glow, .mx-card.is-on .mx-scan, .mx-card.is-on .mx-tag { animation-play-state: running; }
-.mx-toggle {
-  position: absolute; right: 12px; top: 12px; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer;
-  display: grid; place-items: center; background: rgba(29, 36, 32, 0.55); color: var(--milk); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  transition: transform 160ms var(--ease-out), background-color 200ms ease;
-}
-.mx-toggle svg { width: 14px; height: 14px; fill: currentColor; }
-.mx-toggle:active { transform: scale(0.94); }
-@media (hover: hover) and (pointer: fine) { .mx-toggle:hover { background: rgba(29, 36, 32, 0.75); } }
+.mx-lab-before { left: 12px; background: rgba(29, 36, 32, 0.6); }
+.mx-lab-after { right: 12px; background: rgba(169, 63, 99, 0.82); }
 .mx-figure figcaption { margin-top: 12px; font-size: 12.5px; color: var(--ink-3); line-height: 1.55; }
 .mx-figure figcaption a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-
-/* 8s loop: hold the real photo, a band of light sweeps down revealing smoother, brighter skin, hold, quick fade back */
-@keyframes mx-wipe {
-  0%, 28% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
-  50%, 84% { -webkit-mask-position: 0 0%; mask-position: 0 0%; }
-  97%, 100% { -webkit-mask-position: 0 100%; mask-position: 0 100%; }
+@keyframes mx-reveal {
+  0%, 12% { clip-path: inset(0 18% 0 0); }
+  50% { clip-path: inset(0 78% 0 0); }
+  88%, 100% { clip-path: inset(0 18% 0 0); }
 }
-@keyframes mx-scan {
-  0%, 28% { transform: translateY(-100%); opacity: 0; }
-  30% { opacity: 1; }
-  48% { opacity: 1; }
-  50%, 100% { transform: translateY(560%); opacity: 0; }
+@keyframes mx-divider-move {
+  0%, 12% { left: 82%; }
+  50% { left: 22%; }
+  88%, 100% { left: 82%; }
 }
-@keyframes mx-glow { 0%, 40% { opacity: 0; } 58%, 84% { opacity: 1; } 96%, 100% { opacity: 0; } }
-@keyframes mx-tag-a { 0%, 28% { opacity: 1; } 34%, 90% { opacity: 0; } 97%, 100% { opacity: 1; } }
-@keyframes mx-tag-b { 0%, 46% { opacity: 0; transform: translateY(4px); } 52%, 84% { opacity: 1; transform: none; } 90%, 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .mx-before { animation: none; clip-path: inset(0 50% 0 0); }
+  .mx-divider { animation: none; left: 50%; }
+}
 @media (max-width: 980px) { .mx-grid { grid-template-columns: 1fr; } }
 
 .range-lines { display: grid; gap: 14px; }

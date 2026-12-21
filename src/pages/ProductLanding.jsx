@@ -24,13 +24,13 @@ const SECTIONS = {
       <Ritual />
     </>
   ),
-  cream: () => <CreamDetails />,
+  fruits: () => <CreamDetails />,
 }
 
 // Header nav tuned to each landing page.
 const NAV = {
-  milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order'], ['/products/cream', 'Fruits Cream']],
-  cream: [['#made', "How it's made"], ['#visit', 'Order'], ['/products/milk', 'Zamora Milk']],
+  milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order'], ['/products/fruits', 'Fruits Cream']],
+  fruits: [['#made', "How it's made"], ['#visit', 'Order'], ['/products/milk', 'Zamora Milk']],
 }
 
 function setMeta(name, content) {

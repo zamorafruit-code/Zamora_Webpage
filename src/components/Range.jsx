@@ -9,7 +9,7 @@ const PRODUCTS = [
     points: ['Cleanses and nourishes', 'Rebuilds and tightens with natural retinol', 'Hydrates for soft, supple, glowing skin'],
   },
   {
-    id: 'cream',
+    id: 'fruits',
     name: 'Zamora Fruits Cream',
     line: 'A soursop and avocado fruit mask, used twice a week.',
     points: ['Helps stop hyperpigmentation', 'Glutathione and vitamin C for brighter, fairer skin', 'Antioxidants, carotenoids and fatty acids'],

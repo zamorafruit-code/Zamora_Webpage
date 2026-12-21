@@ -57,7 +57,7 @@ export default function CreamDetails() {
             </p>
             <div className="actions cd-actions">
               <a className="btn btn-dark" href="#visit">Order Zamora Fruits Cream</a>
-              <a className="btn btn-light" href="#cream">Watch it being made</a>
+              <a className="btn btn-light" href="#fruits">Watch it being made</a>
             </div>
           </div>
         </div>

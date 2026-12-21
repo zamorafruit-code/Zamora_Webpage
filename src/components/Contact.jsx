@@ -3,6 +3,8 @@ import Logo from './Logo.jsx'
 
 const PHONE_DISPLAY = '99599 20555'
 const PHONE_RAW = '9959920555'
+const PHONE2_DISPLAY = '888 555 880'
+const PHONE2_RAW = '888555880'
 const ADDRESS = 'No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad 500057'
 const EMAIL = 'ravi_suragani@yahoo.com'
 const SITE = 'zamora.com'
@@ -41,8 +43,11 @@ export default function Contact() {
             <div>
               <span className="k">Phone</span>
               <div className="v phone-row">
-                <span>{PHONE_DISPLAY}</span>
+                <a href={`tel:+91${PHONE_RAW}`}>{PHONE_DISPLAY}</a>
                 <button type="button" className="copy" onClick={copyPhone}>{label}</button>
+              </div>
+              <div className="v phone-row">
+                <a href={`tel:+91${PHONE2_RAW}`}>{PHONE2_DISPLAY}</a>
               </div>
             </div>
             <div>

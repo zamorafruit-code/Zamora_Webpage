@@ -14,7 +14,7 @@ import Contact from '../components/Contact.jsx'
 import { PRODUCTS } from '../products.js'
 
 const MILK = PRODUCTS.milk
-const CREAM = PRODUCTS.cream
+const CREAM = PRODUCTS.fruits
 
 // The brand homepage: both products shown as one premium story.
 export default function Home() {
@@ -47,12 +47,12 @@ export default function Home() {
 
         {/* Zamora Fruits Cream */}
         <ProductIntro
-          id="cream-details"
+          id="fruits-details"
           tone="cream"
           name={CREAM.name}
           line={CREAM.line}
           facts={CREAM.facts}
-          story="cream"
+          story="fruits"
         />
         <CreamDetails />
 

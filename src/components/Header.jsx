@@ -5,7 +5,7 @@ import Logo from './Logo.jsx'
 const HOME_LINKS = [
   ['#made', "How it's made"],
   ['#milk-details', 'Zamora Milk'],
-  ['#cream-details', 'Fruits Cream'],
+  ['#fruits-details', 'Fruits Cream'],
   ['#results', 'Results'],
   ['#visit', 'Visit'],
 ]

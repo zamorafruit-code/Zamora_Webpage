@@ -14,7 +14,7 @@ import { CHAPTERS as CREAM_CH, STEPS as CREAM_STEPS } from './CreamStory.jsx'
 const SECONDS = 32 // one clip loops over this many seconds
 const CLIPS = [
   { id: 'milk', tone: 'milk', name: 'Zamora Milk', chapters: MILK_CH, steps: MILK_STEPS, build: buildMilkScene },
-  { id: 'cream', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
+  { id: 'fruits', tone: 'cream', name: 'Zamora Fruits Cream', chapters: CREAM_CH, steps: CREAM_STEPS, build: buildSoursopScene },
 ]
 
 function Clip({ clip, index, currentRef, timeRef, section }) {
@@ -59,7 +59,7 @@ function Clip({ clip, index, currentRef, timeRef, section }) {
 }
 
 export default function StoryPlayer({ only } = {}) {
-  // Homepage shows both films (slide between them); a product page passes only="milk"|"cream".
+  // Homepage shows both films (slide between them); a product page passes only="milk"|"fruits".
   const clips = only ? CLIPS.filter((c) => c.id === only) : CLIPS
   const single = clips.length === 1
 

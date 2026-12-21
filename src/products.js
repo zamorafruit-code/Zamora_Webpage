@@ -18,8 +18,8 @@ export const PRODUCTS = {
     description:
       'A light daily face milk of African donkey milk and honey. Cleanses, nourishes and tightens for soft, supple, glowing skin.',
   },
-  cream: {
-    slug: 'cream',
+  fruits: {
+    slug: 'fruits',
     tone: 'cream',
     name: 'Zamora Fruits Cream',
     line: 'A soursop and avocado fruit mask for fair, brighter and softer-looking skin.',
@@ -35,4 +35,4 @@ export const PRODUCTS = {
   },
 }
 
-export const OTHER = { milk: 'cream', cream: 'milk' }
+export const OTHER = { milk: 'fruits', fruits: 'milk' }

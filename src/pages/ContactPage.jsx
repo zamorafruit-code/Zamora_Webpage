@@ -4,7 +4,7 @@ import Contact from '../components/Contact.jsx'
 
 const NAV = [
   ['/products/milk', 'Zamora Milk'],
-  ['/products/cream', 'Fruits Cream'],
+  ['/products/fruits', 'Fruits Cream'],
 ]
 
 // Shared contact page, reachable from any product or the brand home.
