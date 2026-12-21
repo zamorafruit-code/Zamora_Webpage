@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react'
 // Content is drawn from the fruit's real nutrition and culinary uses only. No medical claims.
 
 const PHOTO = '/images/soursop-baskets.jpg'
+const LEAVES_PHOTO = '/images/soursop-leaves.jpg'
 
 const ALSO = ['Graviola', 'Guanabana', 'Hanuman Phal', 'Laxman Phal']
 
@@ -86,7 +87,7 @@ export default function SoursopDetails() {
           </Reveal>
           <Reveal className="sr-hero-media">
             <figure className="sr-photo">
-              <img src={PHOTO} alt="Baskets of freshly picked soursop fruit with their leaves, at the Zamora farm." loading="lazy" decoding="async" />
+              <img src={PHOTO} alt="Baskets of freshly picked soursop fruit with their leaves, at our farm." loading="lazy" decoding="async" />
               <figcaption><span className="sr-fresh">100% Organic</span> · Fresh from our farm</figcaption>
             </figure>
           </Reveal>
@@ -129,6 +130,20 @@ export default function SoursopDetails() {
         </div>
       </section>
 
+      <section className="section band sr-health-note" aria-labelledby="sr-health-note-title">
+        <div className="wrap">
+          <p className="kicker">Health information</p>
+          <h2 className="sec-title" id="sr-health-note-title">Soursop is not a <em>cancer treatment.</em></h2>
+          <p className="lede">
+            Claims that soursop is mainly used to fight all types of cancer, or that taking a leaf
+            decoction with the fruit can fight cancer effectively, are not supported by reliable
+            clinical evidence. Enjoy the fruit as food; do not use it or leaf decoctions in place of
+            cancer care. Ask your healthcare team before using soursop leaves or supplements, since
+            they may affect treatment or health. <a href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/graviola" target="_blank" rel="noreferrer">Memorial Sloan Kettering Cancer Center: Graviola</a>.
+          </p>
+        </div>
+      </section>
+
       {/* More ways to enjoy */}
       <section className="section band sr-enjoy" aria-labelledby="sr-enjoy-title">
         <div className="wrap">
@@ -144,6 +159,36 @@ export default function SoursopDetails() {
               </Reveal>
             ))}
           </ul>
+        </div>
+      </section>
+
+      {/* The leaves, too — sold alongside the fruit */}
+      <section className="section sr-leaves" aria-labelledby="sr-leaves-title">
+        <div className="wrap sr-leaves-grid">
+          <Reveal className="sr-leaves-media">
+            <figure className="sr-leaf-figure">
+              <img src={LEAVES_PHOTO} alt="Fresh soursop (graviola) leaves beside a cup of soursop-leaf herbal tea." loading="lazy" decoding="async" />
+              <figcaption><span className="sr-fresh">100% Organic</span> · Fresh from our farm</figcaption>
+            </figure>
+          </Reveal>
+          <Reveal className="sr-leaves-copy">
+            <p className="kicker">Not just the fruit</p>
+            <h2 className="sec-title" id="sr-leaves-title">The leaves, <em>too.</em></h2>
+            <p className="lede">
+              We harvest fresh soursop (graviola) leaves from the same trees in Punganur, available
+              fresh or dried.
+            </p>
+            <ul className="sr-leaf-uses">
+              <li><b>Herbal tea.</b> Dried leaves are traditionally steeped in hot water into a warm, caffeine-free infusion with a mild, earthy aroma.</li>
+              <li><b>A traditional preparation.</b> Soursop-leaf tea is a long-standing home custom across many tropical regions.</li>
+              <li><b>Fresh or dried.</b> Picked to order and sent straight from our farm.</li>
+            </ul>
+            <p className="sr-leaf-note">
+              Soursop leaves are a traditional food preparation, not a medicine. Please read the health
+              note above, and check with your doctor before taking leaf decoctions — especially during
+              any treatment.
+            </p>
+          </Reveal>
         </div>
       </section>
 
