@@ -38,9 +38,13 @@ export const PRODUCTS = {
     tone: 'leaf',
     name: 'Soursop Fruit',
     badge: '100% Organic',
-    line: 'The tropical superfruit — creamy, refreshing and unforgettable. Grown on our own farm in Punganur and brought to you fresh.',
+    line: [
+      'The tropical superfruit — creamy, refreshing and unforgettable. Grown on our own farm in Punganur and brought to you fresh.',
+      'Mainly used to fight all types of Cancer. Always use Soursop leaves decoction daily along with Soursop fruit to fight cancer effectively.',
+    ],
     facts: [
       ['Price', 'Rs. 299 per kg'],
+      ['Leaves', 'Organic Soursop leaves · 1 month packet · Rs. 1200'],
       ['Source', 'Our own farm in Punganur'],
       ['Rich in', 'Vitamin C, antioxidants, fibre'],
       ['Also called', 'Graviola · Guanabana · Laxman Phal'],

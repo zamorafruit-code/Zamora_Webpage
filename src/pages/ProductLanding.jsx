@@ -40,6 +40,7 @@ const NAV_LABEL = { milk: 'Zamora Milk', fruits: 'Fruits Cream', soursop: 'Sours
 
 // Build a page's nav: its own in-page links, then a link to each of the other products.
 function navFor(slug) {
+  if (slug === 'soursop') return PAGE_LINKS[slug]
   const others = Object.keys(PRODUCTS)
     .filter((s) => s !== slug)
     .map((s) => [`/products/${s}`, NAV_LABEL[s]])
@@ -90,8 +91,8 @@ export default function ProductLanding() {
         />
         <StoryPlayer only={slug} />
         <Sections />
-        <OtherProduct current={slug} />
-        <Contact />
+        {slug !== 'soursop' && <OtherProduct current={slug} />}
+        <Contact product={slug === 'soursop' ? 'Soursop Fruit' : undefined} />
       </main>
     </div>
   )

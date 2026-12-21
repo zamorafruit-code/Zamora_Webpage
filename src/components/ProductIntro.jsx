@@ -7,7 +7,9 @@ export default function ProductIntro({ id, tone, name, line, facts, story, cta, 
         <div>
           {badge && <span className="pd-badge">{badge}</span>}
           <h2 className="pd-name">{name}</h2>
-          <p className="pd-line">{line}</p>
+          {Array.isArray(line)
+            ? line.map((paragraph) => <p className="pd-line" key={paragraph}>{paragraph}</p>)
+            : <p className="pd-line">{line}</p>}
           <div className="pd-cta-row">
             {cta && <a className="btn btn-dark pd-cta" href={cta.href}>{cta.label}</a>}
             <a className="pd-watch" href={`#${story}`}>Watch it being made</a>

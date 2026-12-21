@@ -10,7 +10,7 @@ const EMAIL = 'ravi_suragani@yahoo.com'
 const SITE = 'zamora.com'
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`
 
-export default function Contact() {
+export default function Contact({ product }) {
   const [label, setLabel] = useState('Copy')
 
   const copyPhone = () => {
@@ -27,7 +27,9 @@ export default function Contact() {
           <div>
             <h2>Come in, or <em>call to order.</em></h2>
             <p className="contact-lede">
-              Pick up Zamora Milk or Zamora Fruits Cream at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.
+              {product
+                ? `Order ${product} from our Masab Tank studio, or call and we’ll arrange it for you.`
+                : <>Pick up Zamora Milk or Zamora Fruits Cream at our Masab Tank studio, or call and we&rsquo;ll set one aside for you.</>}
             </p>
             <div className="actions">
               <a className="btn btn-milk" href={`tel:+91${PHONE_RAW}`}>Call to order</a>

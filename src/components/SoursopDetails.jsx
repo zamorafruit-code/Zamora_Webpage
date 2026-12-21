@@ -130,20 +130,6 @@ export default function SoursopDetails() {
         </div>
       </section>
 
-      <section className="section band sr-health-note" aria-labelledby="sr-health-note-title">
-        <div className="wrap">
-          <p className="kicker">Health information</p>
-          <h2 className="sec-title" id="sr-health-note-title">Soursop is not a <em>cancer treatment.</em></h2>
-          <p className="lede">
-            Claims that soursop is mainly used to fight all types of cancer, or that taking a leaf
-            decoction with the fruit can fight cancer effectively, are not supported by reliable
-            clinical evidence. Enjoy the fruit as food; do not use it or leaf decoctions in place of
-            cancer care. Ask your healthcare team before using soursop leaves or supplements, since
-            they may affect treatment or health. <a href="https://www.mskcc.org/cancer-care/integrative-medicine/herbs/graviola" target="_blank" rel="noreferrer">Memorial Sloan Kettering Cancer Center: Graviola</a>.
-          </p>
-        </div>
-      </section>
-
       {/* More ways to enjoy */}
       <section className="section band sr-enjoy" aria-labelledby="sr-enjoy-title">
         <div className="wrap">
@@ -184,9 +170,8 @@ export default function SoursopDetails() {
               <li><b>Fresh or dried.</b> Picked to order and sent straight from our farm.</li>
             </ul>
             <p className="sr-leaf-note">
-              Soursop leaves are a traditional food preparation, not a medicine. Please read the health
-              note above, and check with your doctor before taking leaf decoctions — especially during
-              any treatment.
+              Soursop leaves are traditionally prepared as an herbal infusion. Check with your doctor
+              before taking leaf decoctions, especially during any treatment.
             </p>
           </Reveal>
         </div>
@@ -201,7 +186,14 @@ export default function SoursopDetails() {
             <p className="lede">Grown and hand-picked on our own farm in Punganur, then brought to you fresh.</p>
           </Reveal>
           <Reveal className="sr-price-card">
-            <div className="sr-price"><span className="sr-price-cur">Rs.</span><span className="sr-price-num">299</span><span className="sr-price-unit">per kg</span></div>
+            <p className="sr-price-label">Organic Soursop fruit</p>
+            <div className="sr-price"><span className="sr-price-cur">Rs.</span><span className="sr-price-num">299</span><span className="sr-price-unit">/ kg</span></div>
+            <div className="sr-leaf-price-block">
+              <p className="sr-leaf-price-label">Organic Soursop leaves · 1 month packet</p>
+              <div className="sr-price sr-leaf-price">
+                <span className="sr-price-cur">Rs.</span><span className="sr-price-num">1200</span>
+              </div>
+            </div>
             <div className="actions sr-actions">
               <a className="btn btn-dark" href="tel:+919959920555">Call to order · 99599 20555</a>
               <a className="btn btn-light" href="#soursop">Watch it open</a>
