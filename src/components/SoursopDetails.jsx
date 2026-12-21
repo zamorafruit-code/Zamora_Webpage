@@ -162,12 +162,12 @@ export default function SoursopDetails() {
             <h2 className="sec-title" id="sr-leaves-title">The leaves, <em>too.</em></h2>
             <p className="lede">
               We harvest fresh soursop (graviola) leaves from the same trees in Punganur, available
-              fresh or dried.
+              dried.
             </p>
             <ul className="sr-leaf-uses">
               <li><b>Herbal tea.</b> Dried leaves are traditionally steeped in hot water into a warm, caffeine-free infusion with a mild, earthy aroma.</li>
               <li><b>A traditional preparation.</b> Soursop-leaf tea is a long-standing home custom across many tropical regions.</li>
-              <li><b>Fresh or dried.</b> Picked to order and sent straight from our farm.</li>
+              <li><b>dried.</b> Dried in shade.</li>
             </ul>
             <p className="sr-leaf-note">
               Soursop leaves are traditionally prepared as an herbal infusion. Check with your doctor
@@ -199,6 +199,20 @@ export default function SoursopDetails() {
               <a className="btn btn-light" href="#soursop">Watch it open</a>
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Main disclaimer — applies to the whole product (fruit and leaves) */}
+      <section className="sr-disclaimer" aria-labelledby="sr-disclaimer-title">
+        <div className="wrap">
+          <h2 className="sr-disclaimer-head" id="sr-disclaimer-title">Disclaimer</h2>
+          <p>
+            Our soursop fruit and leaves are sold and enjoyed as food and traditional herbal
+            preparations. Nothing on this page is medical advice, and these products are not intended
+            to diagnose, treat, cure or prevent any disease; individual results are not guaranteed.
+            If you are pregnant or breastfeeding, taking any medication, or managing a health
+            condition, consult a qualified Ayurvedic doctor before use.
+          </p>
         </div>
       </section>
     </>
