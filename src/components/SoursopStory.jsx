@@ -10,7 +10,7 @@ export const CHAPTERS = [
   {
     r: [0.09, 0.24],
     title: <>From our <em>farm.</em></>,
-    body: 'Grown and hand-picked on our own farm in Punganur, then brought to you fresh. Also known as Graviola, Guanabana, Hanuman Phal and Laxman Phal.',
+    body: 'Grown and hand-picked on our own farm in Punganur, then brought to you fresh. Also known as Laxman Phal, Hanuman Phal, Graviola and Guanabana. ',
   },
   {
     r: [0.26, 0.4],

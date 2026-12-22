@@ -47,11 +47,11 @@ export const PRODUCTS = {
       ['Leaves', 'Organic Soursop leaves · 1 month packet · Rs. 1200'],
       ['Source', 'Our own farm in Punganur'],
       ['Rich in', 'Vitamin C, antioxidants, fibre'],
-      ['Also called', 'Graviola · Guanabana · Laxman Phal'],
+      ['Also called', 'Laxman Phal · Hanuman Phal · Graviola · Guanabana '],
     ],
     title: 'Soursop Fruit — fresh tropical superfruit',
     description:
-      'Fresh soursop (Graviola, Guanabana, Laxman Phal), grown on our own farm in Punganur. The tropical superfruit, rich in vitamin C, antioxidants and fibre. Rs. 299 per kg.',
+      'Fresh soursop (Laxman Phal, Hanuman Phal, Graviola, Guanabana), grown on our own farm in Punganur. The tropical superfruit, rich in vitamin C, antioxidants and fibre. Rs. 299 per kg.',
   },
 }
 

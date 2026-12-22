@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react'
 const PHOTO = '/images/soursop-baskets.jpg'
 const LEAVES_PHOTO = '/images/soursop-leaves.jpg'
 
-const ALSO = ['Graviola', 'Guanabana', 'Hanuman Phal', 'Laxman Phal']
+const ALSO = ['Laxman Phal', 'Hanuman Phal', 'Graviola', 'Guanabana']
 
 const NUTRITION = [
   ['Energy', '66', 'kcal'],
@@ -161,13 +161,12 @@ export default function SoursopDetails() {
             <p className="kicker">Not just the fruit</p>
             <h2 className="sec-title" id="sr-leaves-title">The leaves, <em>too.</em></h2>
             <p className="lede">
-              We harvest fresh soursop (graviola) leaves from the same trees in Punganur, available
-              dried.
+              We harvest fresh soursop leaves from the same trees in Punganur, made available
+              after dried in shade.
             </p>
             <ul className="sr-leaf-uses">
               <li><b>Herbal tea.</b> Dried leaves are traditionally steeped in hot water into a warm, caffeine-free infusion with a mild, earthy aroma.</li>
               <li><b>A traditional preparation.</b> Soursop-leaf tea is a long-standing home custom across many tropical regions.</li>
-              <li><b>dried.</b> Dried in shade.</li>
             </ul>
           </Reveal>
         </div>
