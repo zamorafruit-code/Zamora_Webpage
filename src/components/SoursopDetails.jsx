@@ -169,10 +169,6 @@ export default function SoursopDetails() {
               <li><b>A traditional preparation.</b> Soursop-leaf tea is a long-standing home custom across many tropical regions.</li>
               <li><b>dried.</b> Dried in shade.</li>
             </ul>
-            <p className="sr-leaf-note">
-              Soursop leaves are traditionally prepared as an herbal infusion. Check with your doctor
-              before taking leaf decoctions, especially during any treatment.
-            </p>
           </Reveal>
         </div>
       </section>

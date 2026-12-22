@@ -731,7 +731,10 @@ p { margin: 0; }
 .sr-disclaimer p { font-size: 13.5px; line-height: 1.7; color: var(--ink-3); max-width: 90ch; }
 
 /* ---------- farm + price ---------- */
-.sr-farm-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+/* the leaves copy is short, so pull the farm/price block up and top-align it to avoid a big gap */
+.sr-leaves { padding-bottom: clamp(28px, 3.5vw, 48px); }
+.sr-farm { padding-top: clamp(28px, 3.5vw, 48px); }
+.sr-farm-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
 .sr-farm .other-eyebrow { color: var(--leaf-ink); }
 .sr-farm .sec-title em { color: var(--leaf-ink); }
 .sr-price-card { background: var(--milk); border: 1px solid var(--line); border-radius: 22px; padding: 28px 30px; box-shadow: 0 24px 50px -34px rgba(40, 55, 25, 0.5); }
