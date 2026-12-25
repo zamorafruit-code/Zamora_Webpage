@@ -37,21 +37,20 @@ export const PRODUCTS = {
     slug: 'soursop',
     tone: 'leaf',
     name: 'Soursop Fruit',
-    badge: '100% Organic',
     line: [
-      'The tropical superfruit — creamy, refreshing and unforgettable. Grown on our own farm in Punganur and brought to you fresh.',
-      'Mainly used to fight all types of Cancer. Always use Soursop leaves decoction daily along with Soursop fruit to fight cancer effectively.',
+      'Creamy, refreshing soursop grown on our farm in Punganur and brought to you fresh.',
+      'Choose fresh fruit by the kilogram or ask us about our one-month packet of dried leaves. Contact us to confirm current availability and delivery.',
     ],
     facts: [
       ['Price', 'Rs. 299 per kg'],
-      ['Leaves', 'Organic Soursop leaves · 1 month packet · Rs. 1200'],
+      ['Leaves', 'Soursop leaves · 1 month packet · Rs. 1200'],
       ['Source', 'Our own farm in Punganur'],
-      ['Rich in', 'Vitamin C, antioxidants, fibre'],
+      ['Enjoy', 'Fresh, chilled or blended'],
       ['Also called', 'Laxman Phal · Hanuman Phal · Graviola · Guanabana '],
     ],
-    title: 'Soursop Fruit — fresh tropical superfruit',
+    title: 'Fresh Soursop Fruit from Punganur | Zamora',
     description:
-      'Fresh soursop (Laxman Phal, Hanuman Phal, Graviola, Guanabana), grown on our own farm in Punganur. The tropical superfruit, rich in vitamin C, antioxidants and fibre. Rs. 299 per kg.',
+      'Fresh soursop fruit grown on Zamora’s farm in Punganur. Rs. 299 per kg. Contact us to confirm availability and delivery.',
   },
 }
 

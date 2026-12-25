@@ -1,6 +1,6 @@
 // Opens one product's own block of details. "Read more" under each animation lands here,
 // and everything after it (until the next product) is about this product only.
-export default function ProductIntro({ id, tone, name, line, facts, story, cta, badge }) {
+export default function ProductIntro({ id, tone, name, line, facts, story, cta, badge, storyLabel = 'Watch it being made' }) {
   return (
     <header className={`pd-intro pd-${tone}`} id={id}>
       <div className="wrap pd-grid">
@@ -12,7 +12,7 @@ export default function ProductIntro({ id, tone, name, line, facts, story, cta, 
             : <p className="pd-line">{line}</p>}
           <div className="pd-cta-row">
             {cta && <a className="btn btn-dark pd-cta" href={cta.href}>{cta.label}</a>}
-            <a className="pd-watch" href={`#${story}`}>Watch it being made</a>
+            <a className="pd-watch" href={`#${story}`}>{storyLabel}</a>
           </div>
         </div>
         <dl className="pd-facts">

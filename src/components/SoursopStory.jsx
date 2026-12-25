@@ -24,13 +24,13 @@ export const CHAPTERS = [
   },
   {
     r: [0.62, 0.84],
-    title: <>Rich <em>inside.</em></>,
-    body: 'Naturally rich in vitamin C, antioxidants, dietary fibre and minerals like potassium — a wholesome, chilled-and-fresh treat.',
+    title: <>Creamy <em>inside.</em></>,
+    body: 'Soft white flesh, glossy seeds and a sweet-tart tropical flavour. Enjoy it fresh and chilled, or try it in a favourite recipe.',
   },
   {
     r: [0.86, 1.01], cta: true,
     title: <>Soursop <br /><em>Fruit.</em></>,
-    body: 'Bring home the goodness of the tropics — Rs. 299 per kg, fresh from our farm.',
+    body: 'Fresh soursop from our farm is Rs. 299 per kg. Contact Zamora to check current harvest availability.',
   },
 ]
 

@@ -33,7 +33,7 @@ const SECTIONS = {
 const PAGE_LINKS = {
   milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order']],
   fruits: [['#made', "How it's made"], ['#visit', 'Order']],
-  soursop: [['#soursop-price', 'Price & delivery'], ['#reviews', 'Reviews'], ['#visit', 'Order']],
+  soursop: [['#farm', 'Our farm'], ['#reviews', 'Customer stories'], ['#delivery', 'Delivery'], ['#order', 'Order']],
 }
 // Short nav labels for the cross-links to the other products.
 const NAV_LABEL = { milk: 'Zamora Milk', fruits: 'Fruits Cream', soursop: 'Soursop Fruit' }
@@ -77,7 +77,7 @@ export default function ProductLanding() {
   const Sections = SECTIONS[slug]
   return (
     <div id="top">
-      <Header links={navFor(slug)} home={false} order="#visit" />
+      <Header links={navFor(slug)} home={false} order={slug === 'soursop' ? '#order' : '#visit'} />
       <main>
         <ProductIntro
           id={`${slug}-details`}
@@ -86,8 +86,9 @@ export default function ProductLanding() {
           line={p.line}
           facts={p.facts}
           story={slug}
+          storyLabel={slug === 'soursop' ? 'See the farm story' : undefined}
           badge={p.badge}
-          cta={{ href: '#visit', label: 'Order now' }}
+          cta={{ href: slug === 'soursop' ? '#order' : '#visit', label: 'Order now' }}
         />
         {slug === 'soursop' ? (
           <SoursopDetails><StoryPlayer only={slug} /></SoursopDetails>

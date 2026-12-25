@@ -186,7 +186,7 @@ export default function StoryPlayer({ only } = {}) {
 
   const clip = clips[current]
   return (
-    <section className="vp" id="made" ref={sectionRef} aria-label={`How ${clips.map((c) => c.name).join(' and ')} ${single ? 'is' : 'are'} made`}>
+    <section className="vp" id="made" ref={sectionRef} aria-label={single === 'soursop' ? 'How soursop is grown and harvested' : `How ${clips.map((c) => c.name).join(' and ')} ${single ? 'is' : 'are'} made`}>
       {/* the film fills the screen below the header; the clips sit in a row that slides sideways */}
       <div className="vp-frame" ref={frameRef} data-current={current}>
         <div className="vp-row" style={{ transform: `translateX(-${current * 100}%)` }}>
