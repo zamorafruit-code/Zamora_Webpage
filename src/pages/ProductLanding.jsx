@@ -33,7 +33,7 @@ const SECTIONS = {
 const PAGE_LINKS = {
   milk: [['#made', "How it's made"], ['#results', 'Results'], ['#visit', 'Order']],
   fruits: [['#made', "How it's made"], ['#visit', 'Order']],
-  soursop: [['#made', 'Watch it open'], ['#visit', 'Order']],
+  soursop: [['#soursop-price', 'Price & delivery'], ['#reviews', 'Reviews'], ['#visit', 'Order']],
 }
 // Short nav labels for the cross-links to the other products.
 const NAV_LABEL = { milk: 'Zamora Milk', fruits: 'Fruits Cream', soursop: 'Soursop Fruit' }
@@ -89,8 +89,11 @@ export default function ProductLanding() {
           badge={p.badge}
           cta={{ href: '#visit', label: 'Order now' }}
         />
-        <StoryPlayer only={slug} />
-        <Sections />
+        {slug === 'soursop' ? (
+          <SoursopDetails><StoryPlayer only={slug} /></SoursopDetails>
+        ) : (
+          <><StoryPlayer only={slug} /><Sections /></>
+        )}
         {slug !== 'soursop' && <OtherProduct current={slug} />}
         <Contact product={slug === 'soursop' ? 'Soursop Fruit' : undefined} />
       </main>

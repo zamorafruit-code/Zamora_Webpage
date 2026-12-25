@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 // Zamora Soursop (the fresh fruit): the on-page story under the film — a cinematic photo of the
 // harvest, what it tastes like, its nutrition, how to enjoy it, and where it comes from.
@@ -51,6 +51,14 @@ function EnjoyIcon({ name }) {
   }
 }
 
+function ContactIcon({ type }) {
+  return type === 'phone' ? (
+    <svg className="sr-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.8 4.9 5.9c-.8.8-.7 2.7.1 4.4a19 19 0 0 0 8.7 8.7c1.7.8 3.6.9 4.4.1l2.1-2.1-4-3-2 1.5a14 14 0 0 1-4.8-4.8l1.5-2-3.9-4.9Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" /></svg>
+  ) : (
+    <svg className="sr-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.7a8 8 0 0 1-11.8 7L4 20l1.3-4.1A8 8 0 1 1 20 11.7Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" /><path d="M9 8.2c-.3-.5-.6-.5-.9-.5-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.1s.9 2.4 1 2.6a10 10 0 0 0 4.2 3.7c2 .8 2.4.6 2.9.6.4-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2-.1-.2-.3-.2-.6-.4l-1.5-.7c-.2-.1-.4-.1-.6.2l-.7.9c-.2.2-.3.2-.6.1-.3-.1-1.1-.4-2-1.2-.8-.7-1.3-1.5-1.5-1.8-.1-.3 0-.4.1-.6l.5-.5c.2-.2.2-.3.3-.5.1-.2 0-.4-.1-.5L9 8.2Z" fill="currentColor" /></svg>
+  )
+}
+
 // Reveals its children on first scroll into view (skipped for reduced motion).
 function Reveal({ as: Tag = 'div', className = '', style, children }) {
   const ref = useRef(null)
@@ -67,149 +75,151 @@ function Reveal({ as: Tag = 'div', className = '', style, children }) {
   return <Tag ref={ref} className={`reveal ${className}`} style={style}>{children}</Tag>
 }
 
-export default function SoursopDetails() {
+export default function SoursopDetails({ children }) {
+  const [moreOpen, setMoreOpen] = useState(false)
   return (
     <>
-      {/* The tropical superfruit — a cinematic photo of the real harvest, slowly drifting */}
-      <section className="section sr-hero" aria-labelledby="sr-hero-title">
-        <div className="wrap sr-hero-grid">
-          <Reveal className="sr-hero-copy">
-            <p className="kicker">The tropical superfruit</p>
-            <h2 className="sec-title" id="sr-hero-title">Nature’s <em>nutritional powerhouse.</em></h2>
-            <p className="lede">
-              A velvety fusion of sweet pineapple, wild strawberry and delicate citrus cream —
-              a splendid tropical custard, enjoyed chilled and fresh.
-            </p>
-            <ul className="sr-chips" aria-label="Also known as">
-              <li className="sr-chip sr-chip-head">Also known as</li>
-              {ALSO.map((n) => <li className="sr-chip" key={n}>{n}</li>)}
-            </ul>
-          </Reveal>
-          <Reveal className="sr-hero-media">
-            <figure className="sr-photo">
-              <img src={PHOTO} alt="Baskets of freshly picked soursop fruit with their leaves, at our farm." loading="lazy" decoding="async" />
-              <figcaption><span className="sr-fresh">100% Organic</span> · Fresh from our farm</figcaption>
-            </figure>
-          </Reveal>
+      <section className="sr-trust" aria-label="Our experience serving soursop customers">
+        <div className="wrap sr-trust-grid">
+          <div><strong>Since January 2012</strong><span>Serving soursop fruit</span></div>
+          <div><strong>3,000+ customers</strong><span>Served by Zamora</span></div>
+          <div><strong>Satisfied customers</strong><span>Thank you for choosing Zamora soursop</span></div>
         </div>
       </section>
 
-      {/* Nutritional profile — the figures reveal and the bars grow in */}
-      <section className="section band sr-nutri" aria-labelledby="sr-nutri-title">
-        <div className="wrap sr-nutri-grid">
-          <div className="sr-nutri-head">
-            <h2 className="sec-title" id="sr-nutri-title">Nutritional <em>profile.</em></h2>
-            <p className="lede">Per 100 g of fresh soursop.</p>
-          </div>
-          <Reveal as="dl" className="sr-table">
-            {NUTRITION.map(([k, v, u], i) => (
-              <div className="sr-row" key={k} style={{ '--i': i }}>
-                <dt>{k}</dt>
-                <dd><b>{v}</b> <span>{u}</span></dd>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Rich in — four cards that rise in one after another */}
-      <section className="section sr-rich" aria-labelledby="sr-rich-title">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 className="sec-title" id="sr-rich-title">Rich in all the <em>good things.</em></h2>
-            <p className="lede">Vitamins, antioxidants, dietary fibre and minerals — the makings of a wholesome treat.</p>
-          </div>
-          <div className="sr-rich-grid">
-            {RICH.map((r, i) => (
-              <Reveal className="sr-card" key={r.t} style={{ '--d': `${i * 90}ms` }}>
-                <h3>{r.t}</h3>
-                <p>{r.d}</p>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* More ways to enjoy */}
-      <section className="section band sr-enjoy" aria-labelledby="sr-enjoy-title">
-        <div className="wrap">
-          <div className="sec-head">
-            <h2 className="sec-title" id="sr-enjoy-title">More ways to <em>enjoy.</em></h2>
-            <p className="lede">Creamy and refreshing, soursop is lovely chilled, blended or scooped.</p>
-          </div>
-          <ul className="sr-enjoy-grid">
-            {ENJOY.map((e, i) => (
-              <Reveal as="li" className="sr-enjoy-item" key={e.t} style={{ '--d': `${i * 80}ms` }}>
-                <span className="sr-enjoy-ic"><EnjoyIcon name={e.icon} /></span>
-                <span className="sr-enjoy-label">{e.t}</span>
-              </Reveal>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* The leaves, too — sold alongside the fruit */}
-      <section className="section sr-leaves" aria-labelledby="sr-leaves-title">
-        <div className="wrap sr-leaves-grid">
-          <Reveal className="sr-leaves-media">
-            <figure className="sr-leaf-figure">
-              <img src={LEAVES_PHOTO} alt="Fresh soursop (graviola) leaves beside a cup of soursop-leaf herbal tea." loading="lazy" decoding="async" />
-              <figcaption><span className="sr-fresh">100% Organic</span> · Fresh from our farm</figcaption>
-            </figure>
-          </Reveal>
-          <Reveal className="sr-leaves-copy">
-            <p className="kicker">Not just the fruit</p>
-            <h2 className="sec-title" id="sr-leaves-title">The leaves, <em>too.</em></h2>
-            <p className="lede">
-              We harvest fresh soursop leaves from the same trees in Punganur, made available
-              after dried in shade.
-            </p>
-            <ul className="sr-leaf-uses">
-              <li><b>Herbal tea.</b> Dried leaves are traditionally steeped in hot water into a warm, caffeine-free infusion with a mild, earthy aroma.</li>
-              <li><b>A traditional preparation.</b> Soursop-leaf tea is a long-standing home custom across many tropical regions.</li>
-            </ul>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Farm + price call to action */}
       <section className="section sr-farm" aria-labelledby="sr-farm-title">
         <div className="wrap sr-farm-grid">
-          <Reveal>
-            <p className="other-eyebrow">Sourced directly from our own farm</p>
-            <h2 className="sec-title" id="sr-farm-title">Bring home the goodness of <em>the tropics.</em></h2>
-            <p className="lede">Grown and hand-picked on our own farm in Punganur, then brought to you fresh.</p>
-          </Reveal>
-          <Reveal className="sr-price-card">
-            <p className="sr-price-label">Organic Soursop fruit</p>
+          <div>
+            <p className="other-eyebrow">From our farm to your home</p>
+            <h2 className="sec-title" id="sr-farm-title">Fresh soursop, <em>from Punganur.</em></h2>
+            <p className="lede">We grow and hand-pick the fruit on our farm. Choose the amount you need, then contact us to check availability and confirm delivery.</p>
+          </div>
+          <div className="sr-price-card" id="soursop-price">
+            <p className="sr-price-label">Soursop fruit</p>
             <div className="sr-price"><span className="sr-price-cur">Rs.</span><span className="sr-price-num">299</span><span className="sr-price-unit">/ kg</span></div>
             <div className="sr-leaf-price-block">
-              <p className="sr-leaf-price-label">Organic Soursop leaves · 1 month packet</p>
-              <div className="sr-price sr-leaf-price">
-                <span className="sr-price-cur">Rs.</span><span className="sr-price-num">1200</span>
-              </div>
+              <p className="sr-leaf-price-label">Soursop leaves · 1 month packet</p>
+              <div className="sr-price sr-leaf-price"><span className="sr-price-cur">Rs.</span><span className="sr-price-num">1200</span></div>
             </div>
             <div className="actions sr-actions">
-              <a className="btn btn-dark" href="tel:+919959920555">Call to order · 99599 20555</a>
-              <a className="btn btn-light" href="#soursop">Watch it open</a>
+              <a className="btn btn-dark" href="tel:+919959920555"><ContactIcon type="phone" />Call to order · 99599 20555</a>
+              <a className="btn btn-light" href="https://wa.me/919959920555" target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />WhatsApp us</a>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="section band sr-deliver" aria-labelledby="sr-deliver-title">
+        <div className="wrap">
+          <p className="other-eyebrow">Know what to expect</p>
+          <h2 className="sec-title" id="sr-deliver-title">Simple ordering, <em>clear delivery.</em></h2>
+          <div className="sr-deliver-grid">
+            <div className="sr-deliver-card"><h3>Within Hyderabad</h3><p>Arrange a Rapido or Uber pickup from our office after placing your order.</p></div>
+            <div className="sr-deliver-card"><h3>Other locations</h3><p>Delivery is subject to availability and usually takes a few days. We confirm timing and details with you over WhatsApp.</p></div>
+          </div>
+          <div className="actions sr-deliver-actions">
+            <a className="btn btn-dark" href="tel:+919959920555"><ContactIcon type="phone" />Call to check availability</a>
+            <a className="btn btn-light" href="https://wa.me/919959920555" target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Ask us on WhatsApp</a>
+          </div>
+        </div>
+      </section>
+
+      <section className="section band sr-review" id="reviews" aria-labelledby="sr-review-title">
+        <div className="wrap sr-review-grid">
+          <Reveal className="sr-review-copy">
+            <p className="other-eyebrow">Hear from customers</p>
+            <h2 className="sec-title" id="sr-review-title">Their experience, <em>in their words.</em></h2>
+            <blockquote className="sr-review-quote">
+              <p>“Using soursop leaves since 2014”</p>
+              <footer><strong>Mrs Lalith Prabha · 72 years</strong><span>Delhi · Living with breast cancer</span></footer>
+            </blockquote>
+          </Reveal>
+          <Reveal className="sr-review-media">
+            <video controls preload="metadata" playsInline aria-label="Customer review from Mrs Lalith Prabha of Delhi">
+              <source src="/reviews/soursop-lalith-prabha.mp4" type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+          </Reveal>
+        </div>
+        <div className="wrap">
+          <Reveal className="sr-audio-review">
+            <blockquote className="sr-audio-quote">
+              <p>“Using soursop leaves &amp; fruits since 3 years”</p>
+              <footer><strong>Md Osman · 55 years</strong><span>Vijayawada · Living with lung cancer</span></footer>
+            </blockquote>
+            <audio controls preload="metadata" aria-label="Audio review from Md Osman of Vijayawada">
+              <source src="/reviews/soursop-customer-review.ogg" type="audio/ogg" />
+              Your browser does not support audio playback.
+            </audio>
+          </Reveal>
+          <Reveal className="sr-audio-review">
+            <blockquote className="sr-audio-quote">
+              <p>“Using soursop fruits &amp; leaves since 5 years”</p>
+              <footer><strong>Mr. Satyanarayana · 40 years</strong><span>Vishakapatnam · Oral cancer</span></footer>
+            </blockquote>
+            <audio controls preload="metadata" aria-label="Audio review from Mr. Satyanarayana of Vishakapatnam">
+              <source src="/reviews/soursop-satyanarayana.ogg" type="audio/ogg" />
+              Your browser does not support audio playback.
+            </audio>
+          </Reveal>
+          <Reveal className="sr-audio-review">
+            <blockquote className="sr-audio-quote">
+              <p>“Using soursop fruit &amp; leaves since 6 years”</p>
+              <footer><strong>Mr. Venkataiah · 63 years</strong><span>Medak · Bone cancer</span></footer>
+            </blockquote>
+            <audio controls preload="metadata" aria-label="Audio review from Mr. Venkataiah of Medak">
+              <source src="/reviews/soursop-venkataiah.ogg" type="audio/ogg" />
+              Your browser does not support audio playback.
+            </audio>
+          </Reveal>
+          <Reveal className="sr-audio-review">
+            <blockquote className="sr-audio-quote">
+              <p>“Using Laxman phal fruit &amp; leaves since 4 years”</p>
+              <footer><strong>Syed Hussain · 45 years</strong><span>Hyderabad · Rectum cancer</span></footer>
+            </blockquote>
+            <audio controls preload="metadata" aria-label="Audio review from Syed Hussain of Hyderabad">
+              <source src="/reviews/soursop-syed-hussain.ogg" type="audio/ogg" />
+              Your browser does not support audio playback.
+            </audio>
+          </Reveal>
+          <Reveal className="sr-audio-review">
+            <blockquote className="sr-audio-quote">
+              <p>“Using Laxman phal since 1 year”</p>
+              <footer><strong>Sri Harsha · 15 years</strong><span>Hyderabad · Blood cancer</span></footer>
+            </blockquote>
+            <audio controls preload="metadata" aria-label="Audio review from Sri Harsha of Hyderabad">
+              <source src="/reviews/soursop-customer-review-5.mpeg" type="audio/mpeg" />
+              Your browser does not support audio playback.
+            </audio>
           </Reveal>
         </div>
       </section>
 
-      {/* Main disclaimer — applies to the whole product (fruit and leaves) */}
-      <section className="sr-disclaimer" aria-labelledby="sr-disclaimer-title">
-        <div className="wrap">
-          <h2 className="sr-disclaimer-head" id="sr-disclaimer-title">Disclaimer</h2>
-          <p>
-            Our soursop fruit and leaves are sold and enjoyed as food and traditional herbal
-            preparations. Nothing on this page is medical advice, and these products are not intended
-            to diagnose, treat, cure or prevent any disease; individual results are not guaranteed.
-            If you are pregnant or breastfeeding, taking any medication, or managing a health
-            condition, consult a qualified Ayurvedic doctor before use.
-          </p>
+      <details className="sr-more" onToggle={(event) => setMoreOpen(event.currentTarget.open)}>
+        <summary>Read more about the fruit, leaves and nutrition</summary>
+        <div className="sr-more-content">
+          {moreOpen && children}
+          <section className="section sr-hero" aria-labelledby="sr-hero-title">
+            <div className="wrap sr-hero-grid">
+              <div className="sr-hero-copy">
+                <p className="kicker">The tropical fruit</p>
+                <h2 className="sec-title" id="sr-hero-title">A creamy, <em>refreshing treat.</em></h2>
+                <p className="lede">Enjoy its sweet pineapple and citrus-like flavour chilled, blended or scooped.</p>
+                <ul className="sr-chips" aria-label="Also known as">{ALSO.map((n) => <li className="sr-chip" key={n}>{n}</li>)}</ul>
+              </div>
+              <figure className="sr-photo"><img src={PHOTO} alt="Baskets of soursop fruit at the farm." loading="lazy" decoding="async" /><figcaption><span className="sr-fresh">From our farm</span> Punganur</figcaption></figure>
+            </div>
+          </section>
+          <section className="section band sr-enjoy" aria-labelledby="sr-enjoy-title">
+            <div className="wrap"><div className="sec-head"><h2 className="sec-title" id="sr-enjoy-title">Enjoy it <em>your way.</em></h2><p className="lede">Try it chilled, in a smoothie, or as part of a favourite dessert.</p></div>
+              <ul className="sr-enjoy-grid">{ENJOY.map((e) => <li className="sr-enjoy-item" key={e.t}><span className="sr-enjoy-ic"><EnjoyIcon name={e.icon} /></span><span className="sr-enjoy-label">{e.t}</span></li>)}</ul>
+            </div>
+          </section>
+          <section className="section band sr-nutri" aria-labelledby="sr-nutri-title"><div className="wrap sr-nutri-grid"><div><h2 className="sec-title" id="sr-nutri-title">Nutrition <em>profile.</em></h2><p className="lede">Per 100 g of fresh soursop.</p></div><dl className="sr-table">{NUTRITION.map(([k, v, u]) => <div className="sr-row" key={k}><dt>{k}</dt><dd><b>{v}</b> <span>{u}</span></dd></div>)}</dl></div></section>
+          <section className="section sr-leaves" aria-labelledby="sr-leaves-title"><div className="wrap sr-leaves-grid"><figure className="sr-leaf-figure"><img src={LEAVES_PHOTO} alt="Soursop leaves beside a cup of herbal tea." loading="lazy" decoding="async" /></figure><div><p className="kicker">Also available</p><h2 className="sec-title" id="sr-leaves-title">Soursop <em>leaves.</em></h2><p className="lede">We also offer soursop leaves, shade-dried for traditional herbal tea preparation.</p></div></div></section>
+          <section className="sr-disclaimer"><div className="wrap"><h2 className="sr-disclaimer-head">Disclaimer</h2><p>Soursop fruit and leaves are sold as food and traditional herbal preparations, not as medical advice or treatment. Consult a qualified health professional if you have questions about using herbal preparations.</p></div></section>
         </div>
-      </section>
+      </details>
     </>
   )
 }
