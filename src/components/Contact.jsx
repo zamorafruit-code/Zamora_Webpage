@@ -5,7 +5,7 @@ const PHONE_DISPLAY = '99599 20555'
 const PHONE_RAW = '9959920555'
 const PHONE2_DISPLAY = '88855 58801'
 const PHONE2_RAW = '8885558801'
-const ADDRESS = 'No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad 500057'
+const ADDRESS = '10-3-311/5/2/6, Castle Hills, Venkatadri Colony, Masab Tank, Near NMDC Building, Hyderabad, Telangana 500057'
 const EMAIL = 'ravi_suragani@yahoo.com'
 const SITE = 'zamora.com'
 const MAPS = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`
@@ -40,7 +40,7 @@ export default function Contact({ product }) {
           <div className="contact-card">
             <div>
               <span className="k">Address</span>
-              <p className="v">No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad 500057</p>
+              <p className="v">10-3-311/5/2/6, Castle Hills,<br />Venkatadri Colony, Masab Tank, Near NMDC Building<br />Hyderabad, Telangana 500057</p>
             </div>
             <div>
               <span className="k">Phone</span>

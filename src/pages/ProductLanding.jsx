@@ -3,6 +3,7 @@ import { useParams, Navigate } from 'react-router-dom'
 import Header from '../components/Header.jsx'
 import StoryPlayer from '../components/StoryPlayer.jsx'
 import ProductIntro from '../components/ProductIntro.jsx'
+import SoursopHero from '../components/SoursopHero.jsx'
 import Ingredients from '../components/Ingredients.jsx'
 import MilkAges from '../components/MilkAges.jsx'
 import Ages from '../components/Ages.jsx'
@@ -79,17 +80,18 @@ export default function ProductLanding() {
     <div id="top">
       <Header links={navFor(slug)} home={false} order={slug === 'soursop' ? '#order' : '#visit'} />
       <main>
-        <ProductIntro
-          id={`${slug}-details`}
-          tone={p.tone}
-          name={p.name}
-          line={p.line}
-          facts={p.facts}
-          story={slug}
-          storyLabel={slug === 'soursop' ? 'See the farm story' : undefined}
-          badge={p.badge}
-          cta={{ href: slug === 'soursop' ? '#order' : '#visit', label: 'Order now' }}
-        />
+        {slug === 'soursop' ? <SoursopHero /> : (
+          <ProductIntro
+            id={`${slug}-details`}
+            tone={p.tone}
+            name={p.name}
+            line={p.line}
+            facts={p.facts}
+            story={slug}
+            badge={p.badge}
+            cta={{ href: '#visit', label: 'Order now' }}
+          />
+        )}
         {slug === 'soursop' ? (
           <SoursopDetails><StoryPlayer only={slug} /></SoursopDetails>
         ) : (

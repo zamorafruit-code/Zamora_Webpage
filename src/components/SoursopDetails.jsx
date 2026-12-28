@@ -59,11 +59,14 @@ function Quantity({ id, label, unit, value, onChange }) {
 }
 
 const MORE_RECORDINGS = [
-  { quote: '“Using soursop leaves & fruits since 3 years”', name: 'Md Osman', place: 'Vijayawada', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-customer-review.ogg', type: 'audio/ogg' },
-  { quote: '“Using soursop fruit & leaves since 6 years”', name: 'Mr. Venkataiah', place: 'Medak', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-venkataiah.ogg', type: 'audio/ogg' },
-  { quote: '“Using soursop fruits & leaves since 5 years”', name: 'Mr. Satyanarayana', place: 'Visakhapatnam', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-satyanarayana.ogg', type: 'audio/ogg' },
-  { quote: '“Using Laxman phal fruit & leaves since 4 years”', name: 'Syed Hussain', place: 'Hyderabad', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-syed-hussain.ogg', type: 'audio/ogg' },
-  { quote: '“Using Laxman phal since 1 year”', name: 'Sri Harsha', place: 'Hyderabad', category: 'Product type not specified in the page transcript', file: '/reviews/soursop-customer-review-5.mpeg', type: 'audio/mpeg' },
+  { quote: 'Using soursop fruit & leaves since 6 years', name: 'Mr. Venkataiah', place: 'Medak', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-venkataiah.ogg', type: 'audio/ogg' },
+  { quote: 'Using soursop fruits & leaves since 5 years', name: 'Mr. Satyanarayana', place: 'Visakhapatnam', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-satyanarayana.ogg', type: 'audio/ogg' },
+  { quote: 'Using Laxman phal fruit & leaves since 4 years', name: 'Syed Hussain', place: 'Hyderabad', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-syed-hussain.ogg', type: 'audio/ogg' },
+  { quote: 'Using soursop leaves & fruits since 3 years', name: 'Md Osman', place: 'Vijayawada', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-customer-review.ogg', type: 'audio/ogg' },
+  { quote: 'Using soursop leaves since 3 years', name: 'Mrs. Victoria (age 75)', place: 'Delhi', category: 'Leaves mentioned', file: '/reviews/soursop-victoria.ogg', type: 'audio/ogg' },
+  { quote: 'Using Laxman phal since 1 year', name: 'Sri Harsha', place: 'Hyderabad', category: 'Product type not specified in the page transcript', file: '/reviews/soursop-customer-review-5.mpeg', type: 'audio/mpeg' },
+  { quote: 'Using Hanuman phal & leaves since 1 year', name: 'Apparao (age 60)', place: 'Hayathnagar, Hyderabad', category: 'Fruit and leaves mentioned', file: '/reviews/soursop-apparao.ogg', type: 'audio/ogg' },
+  { quote: 'Using Laxman phal since 1 year', name: 'Mr. Krishna (age 67)', place: 'Shamshabad', category: 'Product type not specified in the page transcript', file: '/reviews/soursop-krishna.ogg', type: 'audio/ogg' },
 ]
 
 function Recording({ quote, name, place, category, file, type }) {
@@ -127,7 +130,40 @@ export default function SoursopDetails({ children }) {
         <div className="wrap">
           <p className="other-eyebrow">Grown at our Punganur farm</p>
           <h2 className="sec-title" id="sr-farm-title">From our farm, <em>picked for your table.</em></h2>
-          <p className="lede sr-farm-intro">We grow soursop in Punganur and hand-pick the fruit. Here’s a closer look at the farm and the fruit, from growing to harvest.</p>
+          <p className="lede sr-farm-intro">Our fruit and leaves are sourced from the farm in Punganur. Soursop fruit is hand-picked; the leaves are shade-dried. Inventory is maintained at Castle Hills.</p>
+        </div>
+      </section>
+
+      <section className="section band sr-review" id="reviews" aria-labelledby="sr-review-title">
+        <div className="wrap">
+          <div className="sr-review-heading">
+            <p className="other-eyebrow">Customer recordings</p>
+            <h2 className="sec-title" id="sr-review-title">Experiences, <em>in their own words.</em></h2>
+          </div>
+          <div className="sr-featured-recordings">
+            <article className="sr-featured-video">
+              <div className="sr-featured-copy">
+                <p className="sr-recording-type">Leaves mentioned · personal experience</p>
+                <blockquote className="sr-review-quote">
+                  <p>Using soursop leaves since 2014</p>
+                  <footer><strong>Mrs Lalith Prabha</strong><span>Delhi · customer recording</span></footer>
+                </blockquote>
+              </div>
+              <div className="sr-review-media">
+                <video controls preload="metadata" playsInline aria-label="Video customer recording from Mrs Lalith Prabha, discussing soursop leaves">
+                  <source src="/reviews/soursop-lalith-prabha.mp4" type="video/mp4" />
+                  Your browser does not support video playback.
+                </video>
+              </div>
+            </article>
+            <Recording {...MORE_RECORDINGS[0]} />
+          </div>
+          <button className="sr-recordings-toggle" type="button" aria-expanded={showMoreRecordings} aria-controls="sr-more-recordings" onClick={() => setShowMoreRecordings((open) => !open)}>
+            {showMoreRecordings ? 'Show fewer recordings' : 'Listen to more customer recordings'}
+          </button>
+          <div className="sr-more-recordings" id="sr-more-recordings" hidden={!showMoreRecordings}>
+            {showMoreRecordings && MORE_RECORDINGS.slice(1).map((recording) => <Recording key={recording.file} {...recording} />)}
+          </div>
         </div>
       </section>
 
@@ -143,6 +179,17 @@ export default function SoursopDetails({ children }) {
           <div className="sr-taste-list" aria-label="Ways to enjoy soursop">
             <span>Fresh and chilled</span><span>Smoothies and juice</span><span>Sorbet and ice cream</span><span>Fruit salad</span>
           </div>
+        </div>
+      </section>
+
+      <section className="section band sr-ways" aria-labelledby="sr-ways-title">
+        <div className="wrap sr-ways-layout">
+          <div><p className="other-eyebrow">Keep it simple</p><h2 className="sec-title" id="sr-ways-title">Ways to <em>enjoy.</em></h2><p className="lede">Fresh soursop is easy to enjoy in a few different ways.</p></div>
+          <ul className="sr-ways-list">
+            <li><span aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 26c0-9 7-16 16-16s16 7 16 16v4a8 8 0 0 1-8 8H16a8 8 0 0 1-8-8z"/><path d="M24 11v27m-10-19 10 9m10-9-10 9"/></svg></span><strong>Enjoy it fresh</strong></li>
+            <li><span aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 18h22l-2 21H15z"/><path d="M18 18c0-5 4-8 9-8s8 3 8 8m-8-8 3-5m-8 21h10"/></svg></span><strong>Blend a smoothie</strong></li>
+            <li><span aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M10 24h28a14 12 0 0 1-28 0Z"/><circle cx="24" cy="18" r="8"/><path d="m31 13 6-6m-6 6 5 1"/></svg></span><strong>Serve as dessert</strong></li>
+          </ul>
         </div>
       </section>
 
@@ -189,37 +236,12 @@ export default function SoursopDetails({ children }) {
         </div>
       </section>
 
-      <section className="section band sr-review" id="reviews" aria-labelledby="sr-review-title">
+
+
+      <section className="sr-disclaimer" aria-labelledby="sr-disclaimer-title">
         <div className="wrap">
-          <div className="sr-review-heading">
-            <p className="other-eyebrow">Customer recordings</p>
-            <h2 className="sec-title" id="sr-review-title">Experiences, <em>in their own words.</em></h2>
-            <p className="sr-review-note">These are personal recordings, not verified-purchase reviews or evidence of health benefits. The recordings below discuss leaves and/or fruit as indicated.</p>
-          </div>
-          <div className="sr-featured-recordings">
-            <article className="sr-featured-video">
-              <div className="sr-featured-copy">
-                <p className="sr-recording-type">Leaves mentioned · personal experience</p>
-                <blockquote className="sr-review-quote">
-                  <p>“Using soursop leaves since 2014”</p>
-                  <footer><strong>Mrs Lalith Prabha</strong><span>Delhi · customer recording</span></footer>
-                </blockquote>
-              </div>
-              <div className="sr-review-media">
-                <video controls preload="metadata" playsInline aria-label="Video customer recording from Mrs Lalith Prabha, discussing soursop leaves">
-                  <source src="/reviews/soursop-lalith-prabha.mp4" type="video/mp4" />
-                  Your browser does not support video playback.
-                </video>
-              </div>
-            </article>
-            <Recording {...MORE_RECORDINGS[0]} />
-          </div>
-          <button className="sr-recordings-toggle" type="button" aria-expanded={showMoreRecordings} aria-controls="sr-more-recordings" onClick={() => setShowMoreRecordings((open) => !open)}>
-            {showMoreRecordings ? 'Show fewer recordings' : 'Listen to more customer recordings'}
-          </button>
-          <div className="sr-more-recordings" id="sr-more-recordings" hidden={!showMoreRecordings}>
-            {showMoreRecordings && MORE_RECORDINGS.slice(1).map((recording) => <Recording key={recording.file} {...recording} />)}
-          </div>
+          <h2 className="sr-disclaimer-head" id="sr-disclaimer-title">Disclaimer</h2>
+          <p>Our soursop fruit and leaves are sold and enjoyed as food and traditional herbal preparations. Nothing on this page is medical advice, and these products are not intended to diagnose, treat, cure or prevent any disease; individual results are not guaranteed. If you are pregnant or breastfeeding, taking any medication, or managing a health condition, consult a qualified Ayurvedic doctor before use.</p>
         </div>
       </section>
 
@@ -231,13 +253,13 @@ export default function SoursopDetails({ children }) {
           <div className="sr-product-options">
             <article className="sr-option">
               <div className="sr-option-heading"><div><h3>Fresh Soursop Fruit</h3><p>Grown on our farm · sold by the kilogram</p></div><span className="sr-option-price">₹299 <small>/ kg</small></span></div>
-              <p className="sr-availability">Current harvest availability confirmed on enquiry</p>
+              <p className="sr-availability">Sourced in Punganur · inventory at Castle Hills · confirm current availability</p>
               <Quantity id="fruit-quantity" label="Quantity" unit="kg" value={fruitQuantity} onChange={setFruitQuantity} />
               <p className="sr-total">Fruit subtotal <strong>₹{fruitSubtotal.toLocaleString('en-IN')}</strong></p>
             </article>
             <article className="sr-option">
               <div className="sr-option-heading"><div><h3>Soursop Leaves</h3><p>One-month packet</p></div><span className="sr-option-price">₹1,200 <small>/ packet</small></span></div>
-              <p className="sr-availability">Current stock confirmed on enquiry</p>
+              <p className="sr-availability">Shade-dried · inventory at Castle Hills · confirm current availability</p>
               <Quantity id="leaves-quantity" label="Packets" unit="packet" value={leavesQuantity} onChange={setLeavesQuantity} />
               <p className="sr-total">Leaves subtotal <strong>₹{leavesSubtotal.toLocaleString('en-IN')}</strong></p>
             </article>
@@ -247,8 +269,8 @@ export default function SoursopDetails({ children }) {
             <small>Delivery or pickup charges are confirmed separately before you approve.</small>
           </div>
           <div className="sr-final-order-actions">
-            <a className="btn btn-dark" href={orderUrl} target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Check availability &amp; order</a>
             <a className="btn btn-light" href={`tel:+91${PHONE}`}><ContactIcon type="phone" />Call 99599 20555</a>
+            <a className="btn btn-dark" href={orderUrl} target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Check availability &amp; order on WhatsApp</a>
           </div>
         </div>
       </section>
@@ -262,7 +284,7 @@ export default function SoursopDetails({ children }) {
             <li><span className="sr-step-number">02</span><div><h3>We confirm the options</h3><p>Zamora checks whether delivery is available and confirms the method, who arranges it, any charge and the estimated timing before you commit.</p></div></li>
             <li><span className="sr-step-number">03</span><div><h3>You approve before dispatch</h3><p>Within Hyderabad, the customer arranges a Rapido or Uber pickup from our office after confirming the order. For other locations, the delivery arrangement is confirmed with you before dispatch.</p></div></li>
           </ol>
-          <div className="sr-address"><div><span>Pickup address</span><address>No. 53, Castle Hills, Masab Tank,<br />Near NMDC Building, Hyderabad 500057</address></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('No. 53, Castle Hills, Masab Tank, Near NMDC Building, Hyderabad 500057')}`} target="_blank" rel="noreferrer">Open in Maps</a></div>
+          <div className="sr-address"><div><span>Pickup address</span><address>10-3-311/5/2/6, Castle Hills,<br />Venkatadri Colony, Masab Tank, Near NMDC Building<br />Hyderabad, Telangana 500057</address></div><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent('10-3-311/5/2/6, Castle Hills, Venkatadri Colony, Masab Tank, Near NMDC Building, Hyderabad, Telangana 500057')}`} target="_blank" rel="noreferrer">Open in Maps</a></div>
         </div>
       </section>
 
@@ -280,7 +302,7 @@ export default function SoursopDetails({ children }) {
       </section>
 
       <section className="sr-last-call" aria-label="Place an order">
-        <div className="wrap sr-last-call-inner"><div><p className="other-eyebrow">Ready when you are</p><h2>Ask about today’s <em>availability.</em></h2></div><a className="btn btn-dark" href={orderUrl} target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Message Zamora on WhatsApp</a></div>
+        <div className="wrap sr-last-call-inner"><div><p className="other-eyebrow">Ready when you are</p><h2>Ask about today’s <em>availability.</em></h2></div><div className="sr-final-order-actions"><a className="btn btn-light" href={`tel:+91${PHONE}`}><ContactIcon type="phone" />Call 99599 20555</a><a className="btn btn-dark" href={orderUrl} target="_blank" rel="noreferrer"><ContactIcon type="whatsapp" />Message on WhatsApp</a></div></div>
       </section>
 
       {image && (
@@ -292,7 +314,7 @@ export default function SoursopDetails({ children }) {
 
       <div className="sr-mobile-order" aria-label="Quick order">
         <div><strong>₹{orderTotal.toLocaleString('en-IN')}</strong><small>Product subtotal · delivery confirmed separately</small></div>
-        <a href={orderUrl} target="_blank" rel="noreferrer">Order on WhatsApp</a>
+        <div className="sr-mobile-order-actions"><a href={`tel:+91${PHONE}`} aria-label="Call 99599 20555">Call</a><a href={orderUrl} target="_blank" rel="noreferrer">WhatsApp</a></div>
       </div>
     </>
   )

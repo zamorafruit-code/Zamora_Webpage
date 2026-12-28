@@ -38,19 +38,19 @@ export const PRODUCTS = {
     tone: 'leaf',
     name: 'Soursop Fruit',
     line: [
-      'Creamy, refreshing soursop grown on our farm in Punganur and brought to you fresh.',
-      'Choose fresh fruit by the kilogram or ask us about our one-month packet of dried leaves. Contact us to confirm current availability and delivery.',
+      'Our fresh fruit and soursop leaves are sourced from our farm in Punganur. Fruit is hand-picked; leaves are shade-dried.',
+      'Fruit and leaf inventory is maintained at our Castle Hills office. Choose fruit by the kilogram or leaves by the one-month packet; contact us to confirm current availability and delivery.',
     ],
     facts: [
       ['Price', 'Rs. 299 per kg'],
       ['Leaves', 'Soursop leaves · 1 month packet · Rs. 1200'],
-      ['Source', 'Our own farm in Punganur'],
+      ['Source', 'Farm in Punganur · stock at Castle Hills'],
       ['Enjoy', 'Fresh, chilled or blended'],
-      ['Also called', 'Laxman Phal · Hanuman Phal · Graviola · Guanabana '],
+      ['Also called', 'Lakshman Phal · Hanuman Phal · Graviola · Guanabana'],
     ],
     title: 'Fresh Soursop Fruit from Punganur | Zamora',
     description:
-      'Fresh soursop fruit grown on Zamora’s farm in Punganur. Rs. 299 per kg. Contact us to confirm availability and delivery.',
+      'Soursop fruit and leaves sourced from Zamora’s farm in Punganur. Fruit is hand-picked and leaves are shade-dried. Stock is maintained at Castle Hills. Fruit Rs. 299 per kg; contact Zamora to confirm current availability and delivery.',
   },
 }
 
