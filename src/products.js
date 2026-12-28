@@ -36,7 +36,7 @@ export const PRODUCTS = {
   soursop: {
     slug: 'soursop',
     tone: 'leaf',
-    name: 'Fresh Organic Soursop',
+    name: 'Soursop Fruit',
     line: [
       'Our fresh fruit and soursop leaves are sourced from our farm in Punganur. Fruit is hand-picked; leaves are shade-dried.',
       'Fruit and leaf inventory is maintained at our Castle Hills office. Choose fruit by the kilogram or leaves by the one-month packet; contact us to confirm current availability and delivery.',

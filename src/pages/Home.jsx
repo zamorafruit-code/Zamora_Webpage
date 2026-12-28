@@ -69,7 +69,7 @@ export default function Home() {
           storyLabel="See the farm story"
           badge={SOURSOP.badge}
         />
-        <SoursopDetails />
+        <SoursopDetails showMobileOrder={false} />
 
         <Film />
         <Contact />

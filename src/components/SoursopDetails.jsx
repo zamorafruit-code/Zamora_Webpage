@@ -87,7 +87,7 @@ function Recording({ quote, name, place, category, file, type }) {
   )
 }
 
-export default function SoursopDetails({ children }) {
+export default function SoursopDetails({ children, showMobileOrder = true }) {
   const [fruitQuantity, setFruitQuantity] = useState(1)
   const [leavesQuantity, setLeavesQuantity] = useState(0)
   const [showMoreRecordings, setShowMoreRecordings] = useState(false)
@@ -312,10 +312,12 @@ export default function SoursopDetails({ children }) {
         </dialog>
       )}
 
-      <div className="sr-mobile-order" aria-label="Quick order">
-        <div><strong>₹{orderTotal.toLocaleString('en-IN')}</strong><small>Product subtotal · delivery confirmed separately</small></div>
-        <div className="sr-mobile-order-actions"><a href={`tel:+91${PHONE}`} aria-label="Call 99599 20555">Call</a><a href={orderUrl} target="_blank" rel="noreferrer">WhatsApp</a></div>
-      </div>
+      {showMobileOrder && (
+        <div className="sr-mobile-order" aria-label="Quick order">
+          <div><strong>Fresh Organic Soursop</strong><small>Choose fruit, leaves, or both</small></div>
+          <div className="sr-mobile-order-actions"><a href={`tel:+91${PHONE}`} aria-label="Call 99599 20555">Call</a><a href="#order">Choose products</a></div>
+        </div>
+      )}
     </>
   )
 }
