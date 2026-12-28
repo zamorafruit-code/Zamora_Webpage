@@ -36,7 +36,7 @@ export const PRODUCTS = {
   soursop: {
     slug: 'soursop',
     tone: 'leaf',
-    name: 'Soursop Fruit',
+    name: 'Fresh Organic Soursop',
     line: [
       'Our fresh fruit and soursop leaves are sourced from our farm in Punganur. Fruit is hand-picked; leaves are shade-dried.',
       'Fruit and leaf inventory is maintained at our Castle Hills office. Choose fruit by the kilogram or leaves by the one-month packet; contact us to confirm current availability and delivery.',
@@ -48,9 +48,9 @@ export const PRODUCTS = {
       ['Enjoy', 'Fresh, chilled or blended'],
       ['Also called', 'Lakshman Phal · Hanuman Phal · Graviola · Guanabana'],
     ],
-    title: 'Fresh Soursop Fruit from Punganur | Zamora',
+    title: 'Fresh Organic Soursop from Punganur | Zamora',
     description:
-      'Soursop fruit and leaves sourced from Zamora’s farm in Punganur. Fruit is hand-picked and leaves are shade-dried. Stock is maintained at Castle Hills. Fruit Rs. 299 per kg; contact Zamora to confirm current availability and delivery.',
+      'Fresh organic soursop fruit and leaves sourced from Zamora’s farm in Punganur. Fruit is hand-picked and leaves are shade-dried. Stock is maintained at Castle Hills. Fruit Rs. 299 per kg; contact Zamora to confirm current availability and delivery.',
   },
 }
 
